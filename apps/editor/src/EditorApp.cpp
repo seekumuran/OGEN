@@ -88,19 +88,25 @@ namespace Editor {
         if (quality >= 0) Ogen::Render::ApplyQualityPreset(Ogen::Render::QualityPreset(quality));
     }
 
-    void Host::OnUpdate(Ogen::GameContext& ctx, float dt) {
-        if (!m_opened && ctx.CurrentScene()) {   // --open: load the file into the first scene
-            m_opened = true;
-            if (!openOnStart.empty()) {
-                OnSceneLoaded(ctx);
-                std::string status;
-                if (!LoadScene(ctx, ResolveScenePath(openOnStart), &status)) Ogen::Log::Error() << status;
-            }
+    // --open: load the file into the first scene. The editor pauses on scene load (edit mode), so
+    // OnUpdate may never run before the user plays: the UI pass checks too.
+    void Host::OpenPending(Ogen::GameContext& ctx) {
+        if (m_opened || !ctx.CurrentScene()) return;
+        m_opened = true;
+        if (!openOnStart.empty()) {
+            OnSceneLoaded(ctx);
+            std::string status;
+            if (!LoadScene(ctx, ResolveScenePath(openOnStart), &status)) Ogen::Log::Error() << status;
         }
+    }
+
+    void Host::OnUpdate(Ogen::GameContext& ctx, float dt) {
+        OpenPending(ctx);
         if (onUpdate) onUpdate(ctx, dt);
     }
 
     void Host::OnGui(Ogen::GameContext& ctx) {
+        OpenPending(ctx);
         if (onGui && onGui(ctx)) return;
         Draw(ctx);
     }

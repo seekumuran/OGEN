@@ -61,10 +61,14 @@ namespace Editor {
             std::string meshName;
             ~Built();
         };
+        bool g_exiting = false;
         std::unordered_map<uint64_t, std::shared_ptr<Built>> g_builds;   // by content hash
+        // Destroyed before g_builds at program exit (reverse declaration order): the builds then do not
+        // look into the cache map while it is being destroyed (the renderer is gone by then anyway).
+        struct ExitFlag { ~ExitFlag() { g_exiting = true; } } g_exitFlag;
         // The last user of a build is gone: its mesh goes too, unless a newer build of the same content
         // (same mesh name) has replaced it in the cache.
-        Built::~Built() { if (hasMesh && !g_builds.count(hash)) Render::ReleaseMesh(meshName); }
+        Built::~Built() { if (hasMesh && !g_exiting && !g_builds.count(hash)) Render::ReleaseMesh(meshName); }
 
         struct Part {
             uint64_t revision = 0;
@@ -938,7 +942,9 @@ namespace Editor {
                     ImGui::TextUnformatted(p.name.c_str());
                     ImGui::SameLine(ImGui::GetContentRegionAvail().x * 0.35f);
                     std::string expr = p.expression;
-                    if (ExprInput("##expr", expr, ImGui::GetContentRegionAvail().x * 0.6f)) {
+                    const bool exprChanged = ExprInput("##expr", expr, ImGui::GetContentRegionAvail().x * 0.6f);
+                    Track("param:" + p.name);
+                    if (exprChanged) {
                         std::string err;
                         if (doc.SetParameter(p.name, expr, &err)) Commit(e, doc); else g_status = err;
                     }

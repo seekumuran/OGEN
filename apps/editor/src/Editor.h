@@ -158,7 +158,8 @@ namespace Editor {
     bool ExportCadPart(Ogen::Entity entity, const std::string& format, std::string* path = nullptr, std::string* status = nullptr);
     // Automation (UI tests, demos): the window-pixel rect (x, y, w, h) of a CAD workspace control drawn
     // in the last frame: "add feature", "add:<item>", "EDIT SKETCH", "FINISH SKETCH", "tool:<name>",
-    // "constrain:<button>", "feature:<name>", "input:<label>", "dim:<constraint id>".
+    // "constrain:<button>", "feature:<name>", "input:<label>", "param:<parameter name>",
+    // "dim:<constraint id>".
     bool UiItemRect(const std::string& id, glm::vec4& rect);
 
     // ---- undo / redo (EditorHistory.cpp)

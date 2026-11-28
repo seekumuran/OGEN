@@ -59,6 +59,7 @@ namespace Editor {
         bool OnQuitRequested(Ogen::GameContext& ctx) override;
 
     private:
+        void OpenPending(Ogen::GameContext& ctx);   // --open, once the first scene exists (edit mode included)
         bool m_opened = false;
     };
 
