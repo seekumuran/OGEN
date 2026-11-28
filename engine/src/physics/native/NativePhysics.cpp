@@ -1,6 +1,6 @@
-// Phisiks::Physics implementation: native backend (no third-party physics). Used where PhysX is not
+// Ogen::Physics implementation: native backend (no third-party physics). Used where PhysX is not
 // available (macOS, Linux without a PhysX package) and selectable everywhere with
-// -DPHISIKS_PHYSICS_BACKEND=Native.
+// -DOGEN_PHYSICS_BACKEND=Native.
 //
 //   bodies     boxes, spheres, Y-up capsules, convex point clouds (support-mapped), static/kinematic
 //              triangle meshes and height fields (grid-indexed); mass and inertia from collider volumes
@@ -15,8 +15,8 @@
 //   characters capsule controller: up / side / down passes, step offset, slope limit, pushing
 //
 // Deterministic: single-threaded, fixed iteration order (bodies by index, manifolds by key).
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Core/Log.h"
 #include "physics/native/Collision.h"
 
 #include <glm/geometric.hpp>
@@ -32,7 +32,7 @@
 #include <set>
 #include <tuple>
 
-namespace Phisiks::Physics {
+namespace Ogen::Physics {
     namespace {
         using Native::Convex;
         using Native::ContactSet;
@@ -1438,7 +1438,7 @@ namespace Phisiks::Physics {
     }
 
     // ====================================================================== lifecycle
-    const char* BackendName() { return "Phisiks native"; }
+    const char* BackendName() { return "OGEN native"; }
 
     bool Init(const Settings& settings) {
         if (g.initialized) return true;

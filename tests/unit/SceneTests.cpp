@@ -1,10 +1,10 @@
-// Headless Phisiks::Scene tests: hierarchy/transform propagation, entity and component lifecycle,
+// Headless Ogen::Scene tests: hierarchy/transform propagation, entity and component lifecycle,
 // physics body synchronisation, presentation sync (against a recording backend) and scene
 // management. No window, renderer or audio device is involved.
 #include "TestFramework.h"
 
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Scene/Scene.h"
 #include "scene/SceneInternal.h"   // white-box: install a recording presentation backend
 
 #include <glm/gtc/constants.hpp>
@@ -12,7 +12,7 @@
 
 #include <map>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace {
     constexpr float EPS = 1e-4f;

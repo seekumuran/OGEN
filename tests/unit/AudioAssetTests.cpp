@@ -1,9 +1,9 @@
-// Headless tests for Phisiks::Audio (WAV codec, mixer) and Phisiks::Assets (paths, images, OBJ).
+// Headless tests for Ogen::Audio (WAV codec, mixer) and Ogen::Assets (paths, images, OBJ).
 // No audio device or GL context: the mixer is driven directly / through the null device.
 #include "TestFramework.h"
 
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Audio/Audio.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Audio/Audio.h"
 #include "audio/Mixer.h"
 #include "audio/Wav.h"
 
@@ -15,8 +15,8 @@
 #include <fstream>
 #include <thread>
 
-using namespace Phisiks;
-using namespace Phisiks::Audio;
+using namespace Ogen;
+using namespace Ogen::Audio;
 
 namespace {
     std::shared_ptr<ClipData> Sine(double freq, uint32_t rate, double seconds, uint16_t channels = 1, float amplitude = 0.5f) {
@@ -46,7 +46,7 @@ namespace {
     }
 
     std::filesystem::path TempDir(const char* name) {
-        auto dir = std::filesystem::temp_directory_path() / "phisiks_audio_asset_tests" / name;
+        auto dir = std::filesystem::temp_directory_path() / "ogen_audio_asset_tests" / name;
         std::filesystem::remove_all(dir);
         std::filesystem::create_directories(dir);
         return dir;

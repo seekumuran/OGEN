@@ -1,4 +1,4 @@
-#include "Phisiks/Platform/System.h"
+#include "Ogen/Platform/System.h"
 #include "platform/Paths.h"
 
 #include <filesystem>
@@ -21,7 +21,7 @@
 #include <unistd.h>
 #endif
 
-namespace Phisiks::Platform {
+namespace Ogen::Platform {
     uint64_t ProcessMemoryBytes() {
 #if defined(_WIN32)
         PROCESS_MEMORY_COUNTERS counters{};
@@ -77,7 +77,7 @@ namespace Phisiks::Platform {
         std::error_code ec;
         fs::create_directories(directory, ec);
         if (!fs::is_directory(directory, ec)) return false;
-        const fs::path probe = fs::path(directory) / ".phisiks_write_probe";
+        const fs::path probe = fs::path(directory) / ".ogen_write_probe";
         { std::ofstream f(probe, std::ios::binary | std::ios::trunc); if (!f || !(f << 'x')) return false; }
         fs::remove(probe, ec);
         return true;

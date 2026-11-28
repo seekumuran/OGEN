@@ -1,5 +1,5 @@
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
 #include "platform/Paths.h"
 
 #include <stb_image.h>
@@ -24,7 +24,7 @@
 #include <unordered_map>
 
 
-namespace Phisiks::Assets {
+namespace Ogen::Assets {
     namespace fs = std::filesystem;
 
     namespace {

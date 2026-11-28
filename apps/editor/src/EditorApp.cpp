@@ -1,9 +1,9 @@
 #include "EditorApp.h"
 
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Render/Renderer.h"
 
 #include <cstdlib>
 #include <iostream>
@@ -22,7 +22,7 @@ namespace Editor {
     }
 
     int ParseCommandLine(int argc, char** argv, const char* program, Launch& out, bool allowAutotest) {
-        Phisiks::AppOptions& o = out.app;
+        Ogen::AppOptions& o = out.app;
         for (int i = 1; i < argc; ++i) {
             const std::string arg = argv[i];
             const bool hasValue = i + 1 < argc;
@@ -72,43 +72,43 @@ namespace Editor {
     }
 
     bool AddAssetDirectory(const std::string& directory) {
-        const std::string resolved = Phisiks::Assets::ResolveDirectory(directory);
+        const std::string resolved = Ogen::Assets::ResolveDirectory(directory);
         if (resolved.empty()) return false;
-        Phisiks::Assets::AddSearchPath(resolved);
+        Ogen::Assets::AddSearchPath(resolved);
         return true;
     }
 
-    void Host::RegisterScenes(Phisiks::SceneManager& scenes) {
+    void Host::RegisterScenes(Ogen::SceneManager& scenes) {
         RegisterEmptyScene(scenes, Config().emptyScene);
         if (registerScenes) registerScenes(scenes);
     }
 
-    void Host::OnStart(Phisiks::GameContext& ctx) {
+    void Host::OnStart(Ogen::GameContext& ctx) {
         if (onStart) onStart(ctx);
-        if (quality >= 0) Phisiks::Render::ApplyQualityPreset(Phisiks::Render::QualityPreset(quality));
+        if (quality >= 0) Ogen::Render::ApplyQualityPreset(Ogen::Render::QualityPreset(quality));
     }
 
-    void Host::OnUpdate(Phisiks::GameContext& ctx, float dt) {
+    void Host::OnUpdate(Ogen::GameContext& ctx, float dt) {
         if (!m_opened && ctx.CurrentScene()) {   // --open: load the file into the first scene
             m_opened = true;
             if (!openOnStart.empty()) {
                 OnSceneLoaded(ctx);
                 std::string status;
-                if (!LoadScene(ctx, ResolveScenePath(openOnStart), &status)) Phisiks::Log::Error() << status;
+                if (!LoadScene(ctx, ResolveScenePath(openOnStart), &status)) Ogen::Log::Error() << status;
             }
         }
         if (onUpdate) onUpdate(ctx, dt);
     }
 
-    void Host::OnGui(Phisiks::GameContext& ctx) {
+    void Host::OnGui(Ogen::GameContext& ctx) {
         if (onGui && onGui(ctx)) return;
         Draw(ctx);
     }
 
-    bool Host::OnQuitRequested(Phisiks::GameContext& ctx) { return Editor::OnQuitRequested(ctx); }
+    bool Host::OnQuitRequested(Ogen::GameContext& ctx) { return Editor::OnQuitRequested(ctx); }
 
-    int Run(Launch& launch, Host& host, std::unique_ptr<Phisiks::ITestHarness> harness) {
-        Phisiks::AppOptions& o = launch.app;
+    int Run(Launch& launch, Host& host, std::unique_ptr<Ogen::ITestHarness> harness) {
+        Ogen::AppOptions& o = launch.app;
         if (o.initialScene.empty()) o.initialScene = Config().emptyScene;
         o.enableUI = launch.ui && !o.headless;
         o.recordReplay = launch.ui && !o.headless && !o.deterministic;
@@ -121,7 +121,7 @@ namespace Editor {
             std::string status;
             if (!OpenProject(launch.project, &status)) { std::cerr << status << "\n"; return 64; }
         }
-        Phisiks::Application app;
+        Ogen::Application app;
         if (!app.Init(o, host, std::move(harness))) {
             app.Shutdown();
             return 1;

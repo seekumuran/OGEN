@@ -1,7 +1,7 @@
-// Phisiks::Cad::Kernel implemented with Open CASCADE Technology (LGPL-2.1 + OCCT exception, linked
-// dynamically; see THIRD_PARTY_NOTICES.md). Built when PHISIKS_CAD_HAS_OCCT is defined; otherwise
+// Ogen::Cad::Kernel implemented with Open CASCADE Technology (LGPL-2.1 + OCCT exception, linked
+// dynamically; see THIRD_PARTY_NOTICES.md). Built when OGEN_CAD_HAS_OCCT is defined; otherwise
 // every modelling call reports "no geometry kernel" (KernelNone at the end of this file).
-#include "Phisiks/Cad/Kernel.h"
+#include "Ogen/Cad/Kernel.h"
 
 #include <glm/geometric.hpp>
 
@@ -10,7 +10,7 @@
 #include <fstream>
 #include <sstream>
 
-#if defined(PHISIKS_CAD_HAS_OCCT)
+#if defined(OGEN_CAD_HAS_OCCT)
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
 #endif
@@ -82,7 +82,7 @@
 #endif
 #endif
 
-namespace Phisiks::Cad {
+namespace Ogen::Cad {
     const char* ToString(SurfaceType t) {
         switch (t) {
             case SurfaceType::Plane: return "plane"; case SurfaceType::Cylinder: return "cylinder"; case SurfaceType::Cone: return "cone";
@@ -109,13 +109,13 @@ namespace Phisiks::Cad {
         return true;
     }
 
-#if defined(PHISIKS_CAD_HAS_OCCT)
+#if defined(OGEN_CAD_HAS_OCCT)
     struct ShapeData {
         TopoDS_Shape shape;
     };
 
     namespace {
-        // OCCT's data-exchange toolkits print transfer statistics to stdout; PHISIKS reports results
+        // OCCT's data-exchange toolkits print transfer statistics to stdout; OGEN reports results
         // itself (and stdout may carry the agent-interface protocol), so the console printer goes.
         void QuietKernel() {
             static const bool done = [] {
@@ -583,7 +583,7 @@ namespace Phisiks::Cad {
                     Interface_Static::SetCVal("xstep.cascade.unit", "MM");
                     STEPControl_Reader r;
                     if (r.ReadFile(path.c_str()) != IFSelect_RetDone) { SetError(error, "not a readable STEP file"); return {}; }
-                    if (r.TransferRoots() == 0) { SetError(error, "the STEP file contains no shape PHISIKS can read"); return {}; }
+                    if (r.TransferRoots() == 0) { SetError(error, "the STEP file contains no shape OGEN can read"); return {}; }
                     s = r.OneShape();
                 }
                 else if (format == FileFormat::Iges) {
@@ -591,7 +591,7 @@ namespace Phisiks::Cad {
                     Interface_Static::SetCVal("xstep.cascade.unit", "MM");
                     IGESControl_Reader r;
                     if (r.ReadFile(path.c_str()) != IFSelect_RetDone) { SetError(error, "not a readable IGES file"); return {}; }
-                    if (r.TransferRoots() == 0) { SetError(error, "the IGES file contains no shape PHISIKS can read"); return {}; }
+                    if (r.TransferRoots() == 0) { SetError(error, "the IGES file contains no shape OGEN can read"); return {}; }
                     s = r.OneShape();
                 }
                 else if (format == FileFormat::Brep) {
@@ -675,7 +675,7 @@ namespace Phisiks::Cad {
 #else   // ======================================================================== no kernel
     struct ShapeData {};
     namespace {
-        Shape None(std::string* error) { if (error) *error = "no geometry kernel (PHISIKS was built without Open CASCADE)"; return {}; }
+        Shape None(std::string* error) { if (error) *error = "no geometry kernel (OGEN was built without Open CASCADE)"; return {}; }
     }
     namespace Kernel {
         bool Available() { return false; }

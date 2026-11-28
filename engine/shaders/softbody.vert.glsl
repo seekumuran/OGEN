@@ -4,7 +4,7 @@
 // material/entity of instance u_instance; SHADOW_PASS renders it into the shadow maps.
 #include "common.glsl"
 
-#ifdef PHISIKS_GL41
+#ifdef OGEN_GL41
 layout(binding = 13) uniform samplerBuffer u_positionTexels;
 layout(binding = 14) uniform samplerBuffer u_normalTexels;
 vec4 LoadPosition(int i) { return texelFetch(u_positionTexels, i); }

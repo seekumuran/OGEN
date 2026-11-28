@@ -1,9 +1,9 @@
 // Skeletal animation (clip sampling, dual-quaternion / linear blend skinning), spline camera paths
 // and the scene system that drives SkinnedModel / CameraPath components.
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Time.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Time.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -13,7 +13,7 @@
 #include <map>
 #include <memory>
 
-namespace Phisiks::Animation {
+namespace Ogen::Animation {
     // ====================================================================== sampling
     namespace {
         size_t FindKey(const std::vector<float>& times, float t) {

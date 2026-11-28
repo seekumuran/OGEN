@@ -1,5 +1,8 @@
 # Architecture Decisions
 
+> **Product name.** OGEN (Open Geometry Engine) was called PHISIKS before 1.1.0. This record keeps the
+> names of the time it was written (PHISIKS, Phisiks, PhisiksLab); they refer to what is now OGEN.
+
 > **Historical document.** Written before PHISIKS 1.1. Names here are the pre-1.1 ones: *PhisiksLab* / *the Lab* / *the studio* is now the PHISIKS editor (`apps/editor`, executable `Phisiks`); the Lab's lesson and P9 scenes are `PhisiksSamples` (`examples/samples`). See `PHISIKS_ARCHITECTURE.md` for the current structure.
 
 ## ADR-1: One static engine library, thin executables

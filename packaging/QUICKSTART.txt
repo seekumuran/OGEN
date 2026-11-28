@@ -1,20 +1,20 @@
-PHISIKS 1.1 - QUICK START
+OGEN 1.1 - QUICK START
 =========================
 
-PHISIKS is a resource-aware 3D engineering visualisation and simulation engine (C++20, OpenGL)
+OGEN is a resource-aware 3D engineering visualisation and simulation engine (C++20, OpenGL)
 with an integrated editor, parametric CAD modelling and a local agent interface. Extract the archive anywhere and run the programs in this folder: no
 installer, no build tools. The programs find assets/ and shaders/ next to
 themselves, so they work from any working directory.
 
-  Phisiks                 the PHISIKS editor (starts with an empty scene)
-  PhisiksSamples          the engine sample scenes inside the editor, with a sample browser
+  Ogen                 the OGEN editor (starts with an empty scene)
+  OgenSamples          the engine sample scenes inside the editor, with a sample browser
   Showcase01_RoboticArm   6-DOF industrial arm: FK / IK, pick-and-place, joint + Cartesian jog
   Showcase02_PoolFluid    tiled pool with a buoyant ball, refraction, Fresnel, caustics
   Showcase03_BlackHole    ray-traced Schwarzschild black hole with a particle accretion disk
   Showcase04_TurbineCad   turbine assembly with exploded view and see-through casing
-  glprobe                 checks whether your GPU / driver can run PHISIKS
+  glprobe                 checks whether your GPU / driver can run OGEN
 
-(Windows: the files end in .exe. Linux / macOS: run them as ./Phisiks etc.)
+(Windows: the files end in .exe. Linux / macOS: run them as ./Ogen etc.)
 Every program accepts --help.
 
 REQUIREMENTS
@@ -53,7 +53,7 @@ CAD (docs/CAD.md in the source repository)
   project's assets become exact parts; parts export STEP / IGES / STL / BREP into assets/exports.
 
 AGENT INTERFACE (docs/PAI.md)
-  Phisiks --pai [--pai-write] [--pai-simulate]: JSON-RPC 2.0 on stdin / stdout for a program you
+  Ogen --pai [--pai-write] [--pai-simulate]: JSON-RPC 2.0 on stdin / stdout for a program you
   start (an agent tool, a script). Off unless you pass --pai; no network listener.
   BUILD_INFO.txt records the commit and the CI run this package was built by.
 
@@ -73,7 +73,7 @@ CONTROLS
   Keyboard and mouse go to the 3D view only while the pointer is not over a panel and no text
   field is active.
 
-SAMPLES (PhisiksSamples)
+SAMPLES (OgenSamples)
   The SAMPLES panel lists the sample scenes (hover a row for a description): transforms and rotors,
   RK4 vs Euler orbits, friction and raycasts, rigid-body stacking, PBR lighting, GPU culling +
   particles + XPBD + SDF, emitters and two-way coupling, glTF skinning + camera paths, bloom / SSAO /
@@ -95,7 +95,7 @@ SHOWCASES (Showcase01..04)
 
 USEFUL OPTIONS (editor-based programs)
   --open <scene.json>         open a scene file at start
-  --scene <name>              start in a scene (PhisiksSamples: Sandbox, PhysicsTower, FieldLab,
+  --scene <name>              start in a scene (OgenSamples: Sandbox, PhysicsTower, FieldLab,
                               Rotors, Orbits, PBR, Fountain, Animation, VFX, Terrain, Joints)
   --assets <dir>              an extra asset folder
   --project <dir>             open a project folder (assets/ + scenes/)
@@ -107,13 +107,13 @@ USEFUL OPTIONS (editor-based programs)
                               working directory, or the per-user folder if that is not writable)
   Showcases: --width W --height H, --autotest [--quick] (built-in verification; exit code = failed
   checks), --quality, --gl41, --hot-reload.
-  Environment: PHISIKS_UI_SCALE=1.25 sets the editor UI scale (default: the monitor's DPI scale).
+  Environment: OGEN_UI_SCALE=1.25 sets the editor UI scale (default: the monitor's DPI scale).
 
 FOLDER CONTENTS
   assets/                meshes, textures, models, audio, post-pass shaders, Lua scripts (CC0)
   shaders/               the engine GLSL sources (embedded in the programs; used by --hot-reload)
   THIRD_PARTY_LICENSES/  licence texts of the third-party libraries in the programs (Open CASCADE
                          in OpenCASCADE/)
-  PhisiksCad, TK*        the CAD library and the Open CASCADE libraries (LGPL-2.1 + exception,
+  OgenCad, TK*        the CAD library and the Open CASCADE libraries (LGPL-2.1 + exception,
                          replaceable; see THIRD_PARTY_NOTICES.md)
   LICENSE, THIRD_PARTY_NOTICES.md, README.md, KNOWN_ISSUES.md, QUICKSTART.txt

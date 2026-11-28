@@ -1,12 +1,15 @@
-# PHISIKS 1.1.0 release notes
+# OGEN 1.1.0 release notes
 
-PHISIKS is a modular, resource-aware 3D engineering visualisation and simulation engine with an
+**OGEN (Open Geometry Engine)** is the new name of PHISIKS. 1.1.0 is the first release under it; code
+and files written for PHISIKS keep working (see the README, "Renamed from PHISIKS").
+
+OGEN is a modular, resource-aware 3D engineering visualisation and simulation engine with an
 integrated editor, CAD modelling capabilities, a reusable C++ SDK and controlled external-agent
 integration. It is written in C++20 on OpenGL (4.6, with a 4.1 tier for older GPUs and macOS),
 runs on integrated GPUs, needs no cloud service and contains no AI.
 
 1.1.0 is the planned final feature release. It turns the 1.0 demo collection into a product: the
-`Phisiks` editor opens an empty document, and the samples and showcases are separate programs.
+`Ogen` editor opens an empty document, and the samples and showcases are separate programs.
 
 ## New in 1.1.0
 
@@ -34,19 +37,19 @@ runs on integrated GPUs, needs no cloud service and contains no AI.
   box / cylinder / sphere, fillet, chamfer, booleans, linear / circular patterns, mirror, import)
   with dependency checks, suppress, roll back and per-feature errors.
 - Exact B-rep geometry, measurement and STEP / IGES / STL / BREP exchange through
-  **Open CASCADE Technology 7.9.3**, behind a PHISIKS-owned interface in a shared library
-  (`PhisiksCad`). Built from source by `tools/build_occt.py`; LGPL-2.1 with the OCCT exception,
+  **Open CASCADE Technology 7.9.3**, behind an OGEN-owned interface in a shared library
+  (`OgenCad`). Built from source by `tools/build_occt.py`; LGPL-2.1 with the OCCT exception,
   linked dynamically (see THIRD_PARTY_NOTICES.md).
 - An editor workspace: sketch editing in the viewport, face / edge picking, inspection, export, and
-  STEP / IGES / `.phcad` assets as parts. CAD parts are saved with scenes and are undoable.
+  STEP / IGES / `.ogcad` assets as parts. CAD parts are saved with scenes and are undoable.
 
 **SDK** ([SDK.md](SDK.md))
 - `cmake --install ... --component sdk` installs headers, libraries and a CMake package:
-  `find_package(PHISIKS)` with `Phisiks::Core`, `Phisiks::Cad`, `Phisiks::Editor`, `Phisiks::PAI`.
+  `find_package(OGEN)` with `Ogen::Core`, `Ogen::Cad`, `Ogen::Editor`, `Ogen::PAI`.
 - `examples/sdk_consumer` builds out of tree against the installed package (ctest `SdkConsumer`).
-- `Phisiks/Version.h` is generated from the project version.
+- `Ogen/Version.h` is generated from the project version.
 
-**PAI, the PHISIKS Agent Interface** ([docs/PAI.md](docs/PAI.md))
+**PAI, the OGEN Agent Interface** ([docs/PAI.md](docs/PAI.md))
 - JSON-RPC 2.0 over the editor's stdin / stdout for an external program you start (an agent's tool
   layer, a script, a test tool). Off unless the editor is started with `--pai`.
 - 35 methods: inspection, editing (one undo step each), simulation control and CAD parts, with
@@ -76,6 +79,7 @@ device. See [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## Compatibility
 
-- Scene files: format 2; version-1 files load and are migrated. CAD documents: `phisiks-cad` 1.
-- Programs from 1.0 renamed: `PhisiksLab` is now `Phisiks` (editor), `PhisiksSamples` (samples).
+- Scene files: format 2; version-1 files load and are migrated. CAD documents: `ogen-cad` 1.
+- Programs from 1.0 renamed: `PhisiksLab` is now `Ogen` (the editor) and `OgenSamples` (the samples).
+- The product is renamed OGEN (was PHISIKS): deprecated aliases keep PHISIKS-era code, CMake projects and files working (README, "Renamed from PHISIKS").
 - The SDK is new: there is no 1.0 SDK to stay compatible with.

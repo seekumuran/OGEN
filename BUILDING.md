@@ -1,4 +1,4 @@
-# Building PHISIKS
+# Building OGEN
 
 The short version for each platform. The full guides (requirements, options, outputs, packaging,
 what was tested) are [BUILD_WINDOWS.md](BUILD_WINDOWS.md), [BUILD_LINUX.md](BUILD_LINUX.md) and
@@ -31,7 +31,7 @@ ctest --preset portable-release          # unit, layering, replay, showcases, ru
 The Windows presets use Visual Studio 2026. With Visual Studio 2022, configure directly (as CI does):
 
 ```powershell
-cmake -S . -B Build/vs2022 -G "Visual Studio 17 2022" -A x64 -DPHISIKS_PHYSICS_BACKEND=Native -DPHISIKS_AUDIO_BACKEND=miniaudio
+cmake -S . -B Build/vs2022 -G "Visual Studio 17 2022" -A x64 -DOGEN_PHYSICS_BACKEND=Native -DOGEN_AUDIO_BACKEND=miniaudio
 cmake --build Build/vs2022 --config Release --parallel
 ctest --test-dir Build/vs2022 -C Release
 ```
@@ -40,17 +40,17 @@ On Windows, `vs2026-x64` / `release` is the PhysX configuration (NVIDIA PhysX bi
 hand, see BUILD_WINDOWS.md); `windows-portable` / `portable-release` uses the built-in physics and
 needs nothing beyond the steps above.
 
-Run development builds from the repository root, for example `Build/bin-portable/Release/Phisiks`.
+Run development builds from the repository root, for example `Build/bin-portable/Release/Ogen`.
 
 ## Options
 
 | Option | Default | |
 |---|---|---|
-| `PHISIKS_PHYSICS_BACKEND` | `PhysX` on Windows, else `Native` | rigid-body backend |
-| `PHISIKS_AUDIO_BACKEND` | `WASAPI` on Windows, else `miniaudio` | audio output |
-| `PHISIKS_CAD_KERNEL` | `Auto` | `OCCT`, `None` (no solids), `Auto` |
-| `PHISIKS_TEST_SKIP_RENDER` | `OFF` | skip tests that need an OpenGL window |
-| `PHISIKS_INSTALL_SDK` | `ON` | install rules for the SDK component |
+| `OGEN_PHYSICS_BACKEND` | `PhysX` on Windows, else `Native` | rigid-body backend |
+| `OGEN_AUDIO_BACKEND` | `WASAPI` on Windows, else `miniaudio` | audio output |
+| `OGEN_CAD_KERNEL` | `Auto` | `OCCT`, `None` (no solids), `Auto` |
+| `OGEN_TEST_SKIP_RENDER` | `OFF` | skip tests that need an OpenGL window |
+| `OGEN_INSTALL_SDK` | `ON` | install rules for the SDK component |
 
 ## Install the SDK, make packages
 

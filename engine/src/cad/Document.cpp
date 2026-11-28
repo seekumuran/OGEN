@@ -1,6 +1,6 @@
-// Parametric CAD document (see Phisiks/Cad/Document.h).
-#include "Phisiks/Cad/Document.h"
-#include "Phisiks/Cad/Expression.h"
+// Parametric CAD document (see Ogen/Cad/Document.h).
+#include "Ogen/Cad/Document.h"
+#include "Ogen/Cad/Expression.h"
 
 #include "CadJson.h"
 
@@ -12,7 +12,7 @@
 #include <set>
 #include <stdexcept>
 
-namespace Phisiks::Cad {
+namespace Ogen::Cad {
     namespace {
         struct FeatureName { FeatureType type; const char* name; };
         const FeatureName FEATURE_NAMES[] = {
@@ -593,7 +593,7 @@ namespace Phisiks::Cad {
             if (f.body) j["body"] = f.body;
             features.push_back(j);
         }
-        json doc = { { "format", "phisiks-cad" }, { "version", FORMAT_VERSION }, { "unit", UnitSymbol(unit) },
+        json doc = { { "format", "ogen-cad" }, { "version", FORMAT_VERSION }, { "unit", UnitSymbol(unit) },
                      { "parameters", params }, { "features", features }, { "nextId", m_nextId } };
         if (rollback != size_t(-1)) doc["rollback"] = rollback;
         return pretty ? doc.dump(2) : doc.dump();
@@ -602,9 +602,10 @@ namespace Phisiks::Cad {
     bool Document::FromJson(const std::string& text, Document& out, std::string* error) {
         try {
             const json j = json::parse(text);
-            if (j.value("format", std::string()) != "phisiks-cad") Fail("not a PHISIKS CAD document");
+            const std::string format = j.value("format", std::string());
+            if (format != "ogen-cad" && format != "phisiks-cad") Fail("not an OGEN CAD document");   // phisiks-cad: written before the OGEN rename
             const int version = j.value("version", 0);
-            if (version < 1 || version > FORMAT_VERSION) Fail("document version " + std::to_string(version) + " is not supported by this PHISIKS (" + std::to_string(FORMAT_VERSION) + ")");
+            if (version < 1 || version > FORMAT_VERSION) Fail("document version " + std::to_string(version) + " is not supported by this OGEN (" + std::to_string(FORMAT_VERSION) + ")");
             Document d;
             if (!ParseUnit(j.value("unit", std::string("mm")).c_str(), d.unit)) Fail("unknown unit");
             for (const json& p : j.value("parameters", json::array())) {

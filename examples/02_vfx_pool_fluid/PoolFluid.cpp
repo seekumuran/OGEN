@@ -14,12 +14,12 @@
 #include "Showcase.h"
 #include "ShowcaseTest.h"
 
-#include "Phisiks/Core/InputState.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/RenderStats.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/Core/InputState.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/RenderStats.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 
@@ -29,8 +29,8 @@
 #include <memory>
 #include <random>
 
-using namespace Phisiks;
-namespace Retro = Phisiks::UI::Retro;
+using namespace Ogen;
+namespace Retro = Ogen::UI::Retro;
 
 namespace Showcase {
     namespace {

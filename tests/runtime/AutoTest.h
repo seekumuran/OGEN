@@ -3,15 +3,15 @@
 // PhysX and world; drives gameplay only through synthetic input actions; records measured
 // values for every check; writes <runDir>/autotest_report.txt and screenshots.
 
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Runtime/Application.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Runtime/Application.h"
 
 #include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
 
-namespace Phisiks {
+namespace Ogen {
     class AutoTest : public ITestHarness {
     public:
         explicit AutoTest(std::string runDirectory);
@@ -39,7 +39,7 @@ namespace Phisiks {
         void RequestCapture() { m_captureRequested = true; m_captureReady = false; }
         double StepSimTime(const GameContext& ctx) const;
         void BuildSteps();
-        void BuildCadDemo();     // PHISIKS_DEMO=cad: the CAD workspace driven by injected UI input
+        void BuildCadDemo();     // OGEN_DEMO=cad: the CAD workspace driven by injected UI input
 
         std::string m_runDirectory;
         std::vector<Step> m_steps;

@@ -5,7 +5,7 @@
 #include <set>
 #include <sstream>
 
-namespace Phisiks::Render::ShaderPreprocessor {
+namespace Ogen::Render::ShaderPreprocessor {
     namespace {
         // Returns the include name if `line` is `#include "name"` (leading whitespace allowed).
         bool ParseInclude(const std::string& line, std::string& name) {
@@ -71,7 +71,7 @@ namespace Phisiks::Render::ShaderPreprocessor {
     std::string RewriteForGL41(const std::string& source, ResourceBindings& bindings) {
         std::string s = source;
         const size_t version = s.find("#version 460 core");
-        if (version != std::string::npos) s.replace(version, 17, "#version 410 core\n#define PHISIKS_GL41 1");
+        if (version != std::string::npos) s.replace(version, 17, "#version 410 core\n#define OGEN_GL41 1");
         static const std::regex sampler(R"(layout\s*\(\s*binding\s*=\s*(\d+)\s*\)\s*uniform\s+(\w+)\s+(\w+)\s*;)");
         static const std::regex block(R"(layout\s*\(\s*(std140)\s*,\s*binding\s*=\s*(\d+)\s*\)\s*uniform\s+(\w+))");
         std::string out;

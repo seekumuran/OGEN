@@ -1,13 +1,13 @@
-// Project asset database (see Phisiks/Assets/AssetDatabase.h). Uses nlohmann/json (MIT, vendor/).
-#include "Phisiks/Assets/AssetDatabase.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/World/Terrain.h"
-#include "Phisiks/Physics/Advanced.h"
+// Project asset database (see Ogen/Assets/AssetDatabase.h). Uses nlohmann/json (MIT, vendor/).
+#include "Ogen/Assets/AssetDatabase.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/World/Terrain.h"
+#include "Ogen/Physics/Advanced.h"
 
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
@@ -32,7 +32,7 @@
 
 namespace fs = std::filesystem;
 
-namespace Phisiks {
+namespace Ogen {
     namespace {
         using json = nlohmann::json;
         constexpr int META_VERSION = 1;
@@ -127,7 +127,7 @@ namespace Phisiks {
         if (ends(".wav")) return AssetType::Audio;
         if (ends(".lua")) return AssetType::Script;
         if (ends(".step") || ends(".stp") || ends(".iges") || ends(".igs")) return AssetType::Cad;
-        if (ends(".phcad")) return AssetType::CadDocument;
+        if (ends(".ogcad") || ends(".phcad")) return AssetType::CadDocument;   // .phcad: parts saved before the OGEN rename
         return AssetType::Unknown;
     }
 
@@ -143,18 +143,18 @@ namespace Phisiks {
         fs::path Abs(const std::string& rel) const { return root / fs::path(rel); }
 
         json MetaJson(const AssetInfo& a, uint64_t stamp) const {
-            return { { "format", "phisiks-asset" }, { "version", META_VERSION }, { "guid", Hex(a.guid) }, { "type", ToString(a.type) },
+            return { { "format", "ogen-asset" }, { "version", META_VERSION }, { "guid", Hex(a.guid) }, { "type", ToString(a.type) },
                      { "hash", Hex(a.hash) }, { "size", a.size }, { "stamp", stamp }, { "source", a.source }, { "imported", a.imported }, { "revision", a.revision } };
         }
         bool WriteMeta(const AssetInfo& a, uint64_t stamp) const { return WriteFileAtomic(Abs(a.path + ".meta"), MetaJson(a, stamp).dump(2)); }
 
-        // Parses "<file>.meta". False when it is missing or not a phisiks-asset file.
+        // Parses "<file>.meta". False when it is missing or not an ogen-asset file.
         static bool ReadMeta(const fs::path& metaPath, AssetInfo& a, uint64_t& stamp, std::string* problem) {
             std::ifstream in(metaPath, std::ios::binary);
             if (!in) return false;
             try {
                 const json j = json::parse(in);
-                if (!j.is_object() || j.value("format", std::string()) != "phisiks-asset") { if (problem) *problem = "not a phisiks-asset .meta"; return false; }
+                if (!j.is_object() || j.value("format", std::string()) != "ogen-asset" && j.value("format", std::string()) != "phisiks-asset") { if (problem) *problem = "not an ogen-asset .meta"; return false; }
                 if (j.value("version", 0) > META_VERSION) { if (problem) *problem = "newer .meta version"; return false; }
                 if (!ParseHex(j.value("guid", std::string()), a.guid) || a.guid == 0) { if (problem) *problem = "invalid guid"; return false; }
                 ParseHex(j.value("hash", std::string()), a.hash);
@@ -589,7 +589,8 @@ namespace Phisiks {
             if (!m.material.empty()) materials.insert(m.material);
         });
         scene.Each<AudioSource>([&](Entity e, AudioSource& a) { add(e, "audioSource", "clip", a.clip); });
-        scene.Each<CadModel>([&](Entity e, CadModel& c) {   // CAD Import features (the part keeps their exact geometry)
+        scene.Each<CadModel>([&](Entity e, CadModel& c) {   // linked definitions; CAD Import features (the part keeps their exact geometry)
+            add(e, "cadModel", "source", c.source);
             if (c.document.find("\"import\"") == std::string::npos) return;
             try {
                 const json d = json::parse(c.document);

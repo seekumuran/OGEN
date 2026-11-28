@@ -1,39 +1,39 @@
 ﻿#include "AutoTest.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Time.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Time.h"
 #include "SandboxScenes.h"
 #include "FieldLab.h"
 #include "Editor.h"
 #include "SceneBuilder.h"
 #include "P9Scenes.h"
 #include "Showcase.h"
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Framework/DebugOverlay.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/UI/RetroDeck.h"
-#include "Phisiks/VFX/VFX.h"
-#include "Phisiks/World/Terrain.h"
-#include "Phisiks/Compute/Compute.h"
-#include "Phisiks/Framework/Replay.h"
-#include "Phisiks/Render/Upscaler.h"
-#include "Phisiks/Scene/SceneSerializer.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Fields.h"
-#include "Phisiks/Physics/Xpbd.h"
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Framework/DebugOverlay.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/UI/RetroDeck.h"
+#include "Ogen/VFX/VFX.h"
+#include "Ogen/World/Terrain.h"
+#include "Ogen/Compute/Compute.h"
+#include "Ogen/Framework/Replay.h"
+#include "Ogen/Render/Upscaler.h"
+#include "Ogen/Scene/SceneSerializer.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Fields.h"
+#include "Ogen/Physics/Xpbd.h"
+#include "Ogen/Render/Renderer.h"
 #include <glm/gtc/constants.hpp>
 
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Framework/GameplayComponents.h"
-#include "Phisiks/Render/RenderStats.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Assets/AssetDatabase.h"
-#include "Phisiks/Cad/Document.h"
-#include "Phisiks/Audio/Audio.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Framework/GameplayComponents.h"
+#include "Ogen/Render/RenderStats.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Assets/AssetDatabase.h"
+#include "Ogen/Cad/Document.h"
+#include "Ogen/Audio/Audio.h"
 
 #include <glm/geometric.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -54,8 +54,9 @@
 #include <random>
 #include <set>
 #include <sstream>
+#include <thread>
 
-namespace Phisiks {
+namespace Ogen {
     namespace {
         std::string F(const char* fmt, double a = 0, double b = 0, double c = 0, double d = 0) {
             char buffer[256];
@@ -241,7 +242,7 @@ namespace Phisiks {
         int passed = 0, failed = 0;
         for (const Check& c : m_checks) (c.passed ? passed : failed)++;
         std::ofstream out(m_runDirectory + "/autotest_report.txt");
-        out << "PHISIKS runtime tests - automated runtime verification report\n";
+        out << "OGEN runtime tests - automated runtime verification report\n";
         out << "Checks: " << passed << " passed, " << failed << " failed" << (m_finished ? "" : "  (SEQUENCE DID NOT FINISH)") << "\n\n";
         std::string lastStep;
         for (const Check& c : m_checks) {
@@ -272,7 +273,7 @@ namespace Phisiks {
         return true;
     }
 
-    // CAD demo (PHISIKS_DEMO=cad): drives the real CAD workspace with injected mouse / keyboard
+    // CAD demo (OGEN_DEMO=cad): drives the real CAD workspace with injected mouse / keyboard
     // events only (the same ImGui events a user's hand produces): add a sketch, draw a rectangle and
     // a circle in the viewport, constrain and dimension them, edit dimensions, extrude, and capture the
     // window (editor UI included) after each stage.
@@ -412,7 +413,7 @@ namespace Phisiks {
                     if (!scene || scene->Name() != "Untitled" || m_stepFrames < 5) return false;
                     std::string status;
                     Editor::AppConfig config = Editor::Config();
-                    config.insetViewport = true;   // as in the PHISIKS editor: the viewport sits between the panels
+                    config.insetViewport = true;   // as in the OGEN editor: the viewport sits between the panels
                     Editor::Configure(config);
                     Editor::OpenProject(m_runDirectory + "/cad_demo_project", &status);
                     Entity e = Editor::CreateCadPart(ctx, "Demo bracket", "", &status);
@@ -524,7 +525,7 @@ namespace Phisiks {
     }
 
     void AutoTest::BuildSteps() {
-        if (const char* demo = std::getenv("PHISIKS_DEMO"); demo && std::string(demo) == "cad") { BuildCadDemo(); return; }
+        if (const char* demo = (std::getenv("OGEN_DEMO") ? std::getenv("OGEN_DEMO") : std::getenv("PHISIKS_DEMO")); demo && std::string(demo) == "cad") { BuildCadDemo(); return; }
         // 1. Boot: scene loaded, camera bound to renderer, baseline resource counts.
         m_steps.push_back({ "Boot into Sandbox", [this](GameContext& ctx) {
             if (ctx.scenes->CurrentName() != "Sandbox" || m_stepFrames < 5) return false;
@@ -885,7 +886,7 @@ namespace Phisiks {
                     Expect("interaction plays spawner AudioSource", sound && sound->voice != 0,
                            sound ? std::string(SPAWNER_SOUND) + F(" voice %.0f, playing %.0f", double(sound->voice), sound->isPlaying ? 1.0 : 0.0) : std::string("no spawner"));
                     const Audio::Stats audio = Audio::GetStats();
-                    Expect("Phisiks::Audio mixer running with the generated clip", audio.framesMixed > 0 && audio.clipsLoaded >= 1 && audio.clipLoadFailures == 0,
+                    Expect("Ogen::Audio mixer running with the generated clip", audio.framesMixed > 0 && audio.clipsLoaded >= 1 && audio.clipLoadFailures == 0,
                            std::string(audio.deviceOpen ? "WASAPI device" : "null device") +
                            F(", %.0f Hz, %.0f frames mixed, %.0f clips", audio.sampleRate, double(audio.framesMixed), audio.clipsLoaded));
                     m_phase = 3; return false;
@@ -2291,12 +2292,12 @@ namespace Phisiks {
             Scene& scene = *ctx.CurrentScene();
             const size_t entities = scene.EntityCount();
             std::string error1, error2;
-            const std::string damaged = R"({"format":"phisiks-scene","version":1,"name":"x","entities":[
+            const std::string damaged = R"({"format":"ogen-scene","version":1,"name":"x","entities":[
                 {"name":"A","parent":-1,"transform":{"position":[0,0,0]}},
                 {"name":"B","parent":-1,"transform":{"position":[1,2]}}],"materials":{}})";
             const bool damagedLoaded = SceneSerializer::FromJson(scene, damaged, &error1);
             const size_t afterDamaged = scene.EntityCount();
-            const std::string newer = R"({"format":"phisiks-scene","version":99,"name":"x","entities":[]})";
+            const std::string newer = R"({"format":"ogen-scene","version":99,"name":"x","entities":[]})";
             const bool newerLoaded = SceneSerializer::FromJson(scene, newer, &error2);
             const size_t afterNewer = scene.EntityCount();
             Expect("a damaged scene file is rejected and the open scene is untouched (audit B5)",
@@ -2590,7 +2591,7 @@ namespace Phisiks {
                     for (size_t i = 0; i < img.rgba.size(); i += 4) { img.rgba[i] = 200; img.rgba[i + 1] = 40; img.rgba[i + 2] = 40; img.rgba[i + 3] = 255; }
                     Assets::WritePng((incoming / "red.png").string(), img);
                     std::string status;
-                    Expect("open a project folder (assets/ + scenes/)", Editor::OpenProject(project, &status) && fs::is_directory(project + "/assets") && fs::exists(project + "/phisiks.project"), status);
+                    Expect("open a project folder (assets/ + scenes/)", Editor::OpenProject(project, &status) && fs::is_directory(project + "/assets") && fs::exists(project + "/ogen.project"), status);
                     const AssetImportResult a = Editor::ImportAsset((incoming / "gear.obj").string(), "meshes", &status);
                     const AssetImportResult b = Editor::ImportAsset((incoming / "bracket.stl").string(), "meshes", &status);
                     const AssetImportResult c = Editor::ImportAsset((incoming / "red.png").string(), "textures", &status);
@@ -2655,7 +2656,7 @@ namespace Phisiks {
             return false;
         } });
 
-        // CAD workspace in the editor (EditorCad.cpp + PhisiksCad): a parametric part as a scene entity,
+        // CAD workspace in the editor (EditorCad.cpp + OgenCad): a parametric part as a scene entity,
         // regeneration into its mesh, parameter edits as undo steps, features, save / reopen, play /
         // stop, export to STEP and re-import through the asset pipeline.
         m_steps.push_back({ "Editor: CAD part (parametric edit, undo, persist, play, STEP round trip)", [this](GameContext& ctx) {
@@ -2706,7 +2707,7 @@ namespace Phisiks {
                     if (m_stepFrames - m_scratch[0] < 5) return false;
                     Entity e = scene->FindByGuid(part);
                     if (!kernel) return true;
-                    Expect("the regenerated mesh is registered and drawn for the entity", e && e.Get<CadModel>().meshReady && Render::HasMesh(CadModel::MeshName(part)), "");
+                    Expect("the regenerated mesh is registered and drawn for the entity", e && e.Get<CadModel>().meshReady && Render::HasMesh(e.Get<CadModel>().meshName), "");
                     std::string status;
                     const size_t steps = Editor::History().undoCount;
                     Editor::SetCadDocument(ctx, e, doc(60, false), &status);
@@ -2771,7 +2772,7 @@ namespace Phisiks {
                     Expect("the STEP file comes back through the asset pipeline as exact geometry (same volume)",
                            imported && ri.ok && std::fabs(ri.volume - m_scratch[1]) < 0.5, ri.text + " " + status);
                     Entity reopened = Editor::InstantiateAsset(ctx, phcadAsset, &status);
-                    Expect("the .phcad asset opens as the parametric part (3 features)", reopened && report(reopened).features == 3, report(reopened).text + " " + status);
+                    Expect("the .ogcad asset opens as the parametric part (3 features)", reopened && report(reopened).features == 3, report(reopened).text + " " + status);
                     size_t cadRefs = 0;
                     for (const AssetReference& ref : AssetDatabase::CollectReferences(*scene)) cadRefs += ref.component == "cadModel" && ref.resolved;
                     Expect("the imported part's asset reference resolves", cadRefs == 1, F("%.0f", double(cadRefs)));
@@ -2787,6 +2788,105 @@ namespace Phisiks {
                     size_t parts = 0;
                     scene->Each<CadModel>([&](Entity, CadModel&) { ++parts; });
                     Expect("undo removes the added parts again", parts == 1, F("%.0f parts", double(parts)));
+                    return true;
+                }
+            }
+            return false;
+        } });
+
+        // CAD instancing: identical parts share one build and one mesh; parts linked to a .ogcad
+        // definition (cadModel.source) draw it, and follow it when the file changes on disk.
+        m_steps.push_back({ "Editor: CAD instancing (shared builds, linked definitions)", [this](GameContext& ctx) {
+            namespace fs = std::filesystem;
+            static std::vector<uint64_t> parts;
+            static std::string definition, firstMesh;
+            Scene* scene = ctx.CurrentScene();
+            if (!Cad::Kernel::Available()) return true;
+            auto bolt = [](const char* length) {
+                Cad::Document d;
+                d.SetParameter("l", length);
+                Cad::Feature head; head.type = Cad::FeatureType::Cylinder; head.values = { { "radius", "5" }, { "height", "4" } };
+                d.AddFeature(head);
+                Cad::Feature shank; shank.type = Cad::FeatureType::Cylinder; shank.position = { 0, 0, 4 }; shank.op = Cad::FeatureOp::Join;
+                shank.values = { { "radius", "3" }, { "height", "l" } };
+                d.AddFeature(shank);
+                return d.ToJson();
+            };
+            switch (m_phase) {
+                case 0: ctx.scenes->Request("Untitled"); m_phase = 1; return false;
+                case 1: {
+                    if (!scene || scene->Name() != "Untitled" || m_stepFrames < 3) return false;
+                    std::string status;
+                    const std::string project = m_runDirectory + "/cad_instancing";
+                    std::error_code ec;
+                    fs::remove_all(project, ec);
+                    Editor::OpenProject(project, &status);
+                    parts.clear();
+                    for (int i = 0; i < 3; ++i) {
+                        Entity e = Editor::CreateCadPart(ctx, "Bolt " + std::to_string(i), bolt("20"), &status);
+                        e.LocalTransform().position = glm::vec3(0.02f * float(i), 0.0f, 0.0f);
+                        parts.push_back(e.GetGuid());
+                    }
+                    // a shared definition in the project, and two parts linked to it
+                    definition = project + "/assets/parts/bolt_m6.ogcad";
+                    fs::create_directories(fs::path(definition).parent_path(), ec);
+                    { std::ofstream(definition, std::ios::binary) << bolt("30"); }
+                    Editor::ProjectAssets().Refresh();
+                    uint64_t asset = 0;
+                    for (const AssetInfo& a : Editor::ProjectAssets().List()) if (a.name == "bolt_m6.ogcad") asset = a.guid;
+                    const std::string ref = Editor::ProjectAssets().Reference(asset);
+                    for (int i = 0; i < 2; ++i) {
+                        Entity e = scene->CreateEntity("Linked bolt " + std::to_string(i));
+                        e.Add<MeshRenderer>(MeshRenderer{ "Cube", "" });
+                        std::string error;
+                        SceneSerializer::SetComponentJson(e, "cadModel", "{\"source\":\"" + ref + "\"}", &error);
+                        parts.push_back(e.GetGuid());
+                    }
+                    m_scratch[0] = float(m_stepFrames);
+                    m_phase = 2;
+                    return false;
+                }
+                case 2: {
+                    if (m_stepFrames - m_scratch[0] < 5) return false;
+                    std::vector<std::string> meshes;
+                    for (uint64_t g : parts) { Entity e = scene->FindByGuid(g); meshes.push_back(e && e.Get<CadModel>().meshReady ? e.Get<CadModel>().meshName : std::string()); }
+                    Expect("three identical parts share one build and one mesh",
+                           !meshes[0].empty() && meshes[0] == meshes[1] && meshes[1] == meshes[2] && [&] {   // one built, two reused
+                               int reused = 0;
+                               for (int i = 0; i < 3; ++i) reused += Editor::CadPartReport(scene->FindByGuid(parts[size_t(i)])).find("\"sharedBuild\":true") != std::string::npos;
+                               return reused == 2; }(),
+                           meshes[0] + " " + meshes[1] + " " + meshes[2]);
+                    Expect("parts linked to a .ogcad definition draw it (one shared mesh, the longer bolt)",
+                           !meshes[3].empty() && meshes[3] == meshes[4] && meshes[3] != meshes[0]
+                           && std::fabs(ParseCadReport(Editor::CadPartReport(scene->FindByGuid(parts[3]))).volume - (3.14159265358979 * (25.0 * 4.0 + 9.0 * 30.0))) < 1e-2,
+                           meshes[3] + " / " + meshes[4]);
+                    firstMesh = meshes[3];
+                    // edit the definition on disk: every linked part follows
+                    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                    { std::ofstream(definition, std::ios::binary | std::ios::trunc) << bolt("40"); }
+                    std::error_code ec;
+                    fs::last_write_time(definition, fs::file_time_type::clock::now() + std::chrono::seconds(2), ec);
+                    m_scratch[0] = float(m_stepFrames);
+                    m_phase = 3;
+                    return false;
+                }
+                case 3: {
+                    if (m_stepFrames - m_scratch[0] < 5) return false;
+                    Entity a = scene->FindByGuid(parts[3]), b = scene->FindByGuid(parts[4]);
+                    const double volume = ParseCadReport(Editor::CadPartReport(a)).volume;
+                    Expect("editing the definition file rebuilds every linked part",
+                           a && b && a.Get<CadModel>().meshName == b.Get<CadModel>().meshName && a.Get<CadModel>().meshName != firstMesh
+                           && std::fabs(volume - 3.14159265358979 * (25.0 * 4.0 + 9.0 * 40.0)) < 1e-2,
+                           F("volume %.3f", volume));
+                    Expect("the old definition's mesh was released", !Render::HasMesh(firstMesh), firstMesh);
+                    for (uint64_t g : parts) if (Entity e = scene->FindByGuid(g)) scene->DestroyImmediate(e);
+                    m_scratch[0] = float(m_stepFrames);
+                    m_phase = 4;
+                    return false;
+                }
+                case 4: {
+                    if (m_stepFrames - m_scratch[0] < 3) return false;
+                    Expect("deleting every instance releases the shared meshes", !Render::HasMesh(firstMesh), "");
                     return true;
                 }
             }

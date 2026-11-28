@@ -2,14 +2,14 @@
 // fields, spatial audio mixing, navigation grid + A* + crowd, Lua scripting, terrain generation.
 #include "TestFramework.h"
 
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/World/Terrain.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/World/Terrain.h"
 #include "audio/Mixer.h"
 
 #include <glm/gtc/quaternion.hpp>
@@ -21,7 +21,7 @@
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace {
     // Radius of every vertex from the skin's vertical axis segment (the tube is 0.25 m thick).
@@ -640,7 +640,7 @@ TEST_CASE("Terrain: deterministic heightmap, mesh / collider triangulation, spla
 }
 
 // ============================================================================ VFX components (headless)
-#include "Phisiks/VFX/VFX.h"
+#include "Ogen/VFX/VFX.h"
 TEST_CASE("VFX: trails record, age and trim; orbit / decal components counted") {
     Scene scene("Vfx");
     Entity orb = scene.CreateEntity("Orb");

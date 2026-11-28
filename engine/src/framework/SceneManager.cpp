@@ -1,11 +1,11 @@
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Core/Log.h"
 
 
 #include <algorithm>
 
-namespace Phisiks {
+namespace Ogen {
     void SceneManager::Register(const std::string& name, Factory factory) {
         m_entries.push_back({ name, std::move(factory) });
     }

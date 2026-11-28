@@ -1,16 +1,16 @@
-// PHISIKS editor: layout, menu bar, tool bar, scene files, dialogs (see Editor.h).
+// OGEN editor: layout, menu bar, tool bar, scene files, dialogs (see Editor.h).
 #include "Editor.h"
 #include "EditorInternal.h"
 
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Platform/System.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/SceneSerializer.h"
-#include "Phisiks/Version.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Platform/System.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/SceneSerializer.h"
+#include "Ogen/Version.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 #include <ImGuizmo.h>
@@ -23,8 +23,8 @@
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
-namespace Retro = Phisiks::UI::Retro;
+using namespace Ogen;
+namespace Retro = Ogen::UI::Retro;
 namespace fs = std::filesystem;
 
 namespace Editor {
@@ -341,13 +341,16 @@ namespace Editor {
         }
 
         void InfoDialogs() {
-            if (g_showAbout) { ImGui::OpenPopup("About PHISIKS"); g_showAbout = false; }
+            if (g_showAbout) { ImGui::OpenPopup("About OGEN"); g_showAbout = false; }
             if (g_showControls) { ImGui::OpenPopup("Controls"); g_showControls = false; }
             ImGui::SetNextWindowPos(Centre(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-            if (ImGui::BeginPopupModal("About PHISIKS", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+            if (ImGui::BeginPopupModal("About OGEN", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
                 const Render::RendererInfo info = Render::GetRendererInfo();
-                ImGui::TextColored(Internal::Amber(), "PHISIKS %s", PHISIKS_VERSION_STRING);
-                ImGui::Text("General-purpose 3D engine and editor (C++20, OpenGL).");
+                ImGui::TextColored(Internal::Amber(), "OGEN %s", OGEN_VERSION_STRING);
+                ImGui::Text("Open Geometry Engine");
+                ImGui::Text("Modular engineering platform: visualisation, parametric CAD, simulation,");
+                ImGui::Text("an editor and a C++ SDK (C++20, OpenGL).");
+                ImGui::TextDisabled("Called PHISIKS before 1.1.0.");
                 ImGui::TextDisabled("%s | OpenGL %d.%d (%s tier)", Platform::OperatingSystem(), info.contextVersion / 10, info.contextVersion % 10, info.compatTier ? "4.1" : "4.6");
                 ImGui::TextDisabled("MIT licence. Third-party notices: THIRD_PARTY_NOTICES.md");
                 if (Retro::Button("CLOSE", 100.0f * g_layout.scale) || ImGui::IsKeyPressed(ImGuiKey_Escape)) ImGui::CloseCurrentPopup();
@@ -435,7 +438,7 @@ namespace Editor {
             if (g_config.menus) g_config.menus(ctx);
             if (ImGui::BeginMenu("Help")) {
                 if (ImGui::MenuItem("Controls")) g_showControls = true;
-                if (ImGui::MenuItem("About PHISIKS")) g_showAbout = true;
+                if (ImGui::MenuItem("About OGEN")) g_showAbout = true;
                 ImGui::EndMenu();
             }
             if (!g_status.empty()) ImGui::TextDisabled("   %s", g_status.c_str());
@@ -604,11 +607,11 @@ namespace Editor {
         g_save = {};
         if (!confirm) {
             g_status = "save cancelled: " + ShortPath(save.path) + " was not written";
-            Phisiks::Log::Info() << "Editor: save cancelled (" << LostList(save.lost) << " not stored in scene files); " << save.path << " untouched";
+            Ogen::Log::Info() << "Editor: save cancelled (" << LostList(save.lost) << " not stored in scene files); " << save.path << " untouched";
             return;
         }
         if (SaveScene(ctx, save.path, &g_status, true)) {
-            Phisiks::Log::Warning() << "Editor: saved " << save.path << " without " << LostList(save.lost) << " (not stored in scene files)";
+            Ogen::Log::Warning() << "Editor: saved " << save.path << " without " << LostList(save.lost) << " (not stored in scene files)";
             if (save.proceedAfter) Proceed(ctx, save.then);
         }
     }
@@ -624,7 +627,7 @@ namespace Editor {
             const std::vector<SceneSerializer::UnsavedComponent> lost = ComponentsLostOnSave(ctx);
             if (!lost.empty()) {
                 if (status) *status = "not saved: scene files do not store " + LostList(lost) + " (confirm to save without them)";
-                Phisiks::Log::Warning() << "Editor: refused to save " << requested << ": scene files do not store " << LostList(lost);
+                Ogen::Log::Warning() << "Editor: refused to save " << requested << ": scene files do not store " << LostList(lost);
                 return false;
             }
         }

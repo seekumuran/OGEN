@@ -16,9 +16,9 @@
       "inherits": "vs2026-x64",
       "binaryDir": "${sourceDir}/Build/portable",
       "cacheVariables": {
-        "PHISIKS_PHYSICS_BACKEND": "Native",
-        "PHISIKS_AUDIO_BACKEND": "miniaudio",
-        "PHISIKS_OUTPUT_DIR": "${sourceDir}/Build/bin-portable"
+        "OGEN_PHYSICS_BACKEND": "Native",
+        "OGEN_AUDIO_BACKEND": "miniaudio",
+        "OGEN_OUTPUT_DIR": "${sourceDir}/Build/bin-portable"
       }
     },
     {
@@ -27,9 +27,9 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/Build/${presetName}",
       "cacheVariables": {
-        "PHISIKS_PHYSICS_BACKEND": "Native",
-        "PHISIKS_AUDIO_BACKEND": "miniaudio",
-        "PHISIKS_OUTPUT_DIR": "${sourceDir}/Build/bin-${presetName}"
+        "OGEN_PHYSICS_BACKEND": "Native",
+        "OGEN_AUDIO_BACKEND": "miniaudio",
+        "OGEN_OUTPUT_DIR": "${sourceDir}/Build/bin-${presetName}"
       }
     },
     {

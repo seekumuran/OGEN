@@ -1,10 +1,10 @@
 #pragma once
-// Sample game scenes, built only from public Phisiks APIs (scene, components, physics).
-#include "Phisiks/Scene/Scene.h"
+// Sample game scenes, built only from public OGEN APIs (scene, components, physics).
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/vec3.hpp>
 
-namespace Phisiks { class SceneManager; }
+namespace Ogen { class SceneManager; }
 
 namespace Samples {
     // Layout constants are shared with the automated tests so they can aim at known objects.
@@ -29,27 +29,27 @@ namespace Samples {
         inline constexpr const char* MAT_PLAYER = "Plastic";                    // engine player body material
     }
 
-    class SandboxScene : public Phisiks::Scene {
+    class SandboxScene : public Ogen::Scene {
     public:
         SandboxScene() : Scene("Sandbox") {}
-        void OnEnter(Phisiks::GameContext& ctx) override;
-        void Update(Phisiks::GameContext& ctx, float deltaTime) override;
+        void OnEnter(Ogen::GameContext& ctx) override;
+        void Update(Ogen::GameContext& ctx, float deltaTime) override;
     private:
         int m_spawned = 0;
     };
 
-    class PhysicsTowerScene : public Phisiks::Scene {
+    class PhysicsTowerScene : public Ogen::Scene {
     public:
         static constexpr int TOWER_BOXES = 16;
         static constexpr int SPHERES = 4;
         PhysicsTowerScene() : Scene("PhysicsTower") {}
-        void OnEnter(Phisiks::GameContext& ctx) override;
+        void OnEnter(Ogen::GameContext& ctx) override;
     };
 
-    void RegisterScenes(Phisiks::SceneManager& scenes);
+    void RegisterScenes(Ogen::SceneManager& scenes);
     void RegisterMaterials();   // needs the renderer (call from IGame::OnStart)
 
     // Quad view: perspective (top-left) + orthographic top / front / side cameras.
-    void SetQuadView(Phisiks::Scene& scene, bool enabled);
-    bool IsQuadView(Phisiks::Scene& scene);
+    void SetQuadView(Ogen::Scene& scene, bool enabled);
+    bool IsQuadView(Ogen::Scene& scene);
 }

@@ -3,10 +3,10 @@
 // asset references in scene files.
 #include "TestFramework.h"
 
-#include "Phisiks/Assets/AssetDatabase.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Scene/SceneSerializer.h"
+#include "Ogen/Assets/AssetDatabase.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Scene/SceneSerializer.h"
 
 #include <chrono>
 #include <cstring>
@@ -15,7 +15,7 @@
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
+using namespace Ogen;
 namespace fs = std::filesystem;
 
 namespace {
@@ -23,7 +23,7 @@ namespace {
     struct TempDir {
         fs::path path;
         TempDir() {
-            path = fs::temp_directory_path() / ("phisiks_assets_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+            path = fs::temp_directory_path() / ("ogen_assets_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
             fs::create_directories(path);
         }
         ~TempDir() { std::error_code ec; fs::remove_all(path, ec); }
@@ -128,7 +128,7 @@ TEST_CASE("AssetDatabase: external moves keep identity; missing files are report
     CHECK(db.Open(root.string(), nullptr, false));
     const AssetImportResult r = db.Import(source.string(), "meshes");
     CHECK(r.ok);
-    // moved outside PHISIKS together with its .meta
+    // moved outside OGEN together with its .meta
     fs::create_directories(root / "moved");
     fs::rename(root / "meshes" / "panel.obj", root / "moved" / "panel.obj");
     fs::rename(root / "meshes" / "panel.obj.meta", root / "moved" / "panel.obj.meta");
@@ -202,6 +202,6 @@ TEST_CASE("AssetTypeOf: supported formats") {
     CHECK(AssetTypeOf("m.glb") == AssetType::Model && AssetTypeOf("m.gltf") == AssetType::Model);
     CHECK(AssetTypeOf("t.jpeg") == AssetType::Texture && AssetTypeOf("t.tga") == AssetType::Texture && AssetTypeOf("t.bmp") == AssetType::Texture);
     CHECK(AssetTypeOf("s.wav") == AssetType::Audio && AssetTypeOf("main.scene.json") == AssetType::Scene);
-    CHECK(AssetTypeOf("p.step") == AssetType::Cad && AssetTypeOf("p.IGS") == AssetType::Cad && AssetTypeOf("p.phcad") == AssetType::CadDocument);
+    CHECK(AssetTypeOf("p.step") == AssetType::Cad && AssetTypeOf("p.IGS") == AssetType::Cad && AssetTypeOf("p.ogcad") == AssetType::CadDocument);
     CHECK(AssetTypeOf("p.obj.meta") == AssetType::Unknown && AssetTypeOf("readme.txt") == AssetType::Unknown && AssetTypeOf("data.json") == AssetType::Unknown);
 }

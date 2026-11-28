@@ -1,19 +1,19 @@
 #include "Showcase.h"
 #include "ShowcaseTest.h"
 
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/InputState.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Platform/System.h"
-#include "Phisiks/Platform/Window.h"
-#include "Phisiks/Render/RenderStats.h"
-#include "Phisiks/Runtime/Application.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/InputState.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Platform/System.h"
+#include "Ogen/Platform/Window.h"
+#include "Ogen/Render/RenderStats.h"
+#include "Ogen/Runtime/Application.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 
@@ -28,8 +28,8 @@
 #include <iostream>
 #include <memory>
 
-using namespace Phisiks;
-namespace Retro = Phisiks::UI::Retro;
+using namespace Ogen;
+namespace Retro = Ogen::UI::Retro;
 
 namespace Showcase {
     void RegisterRoboticArm(SceneManager& scenes);
@@ -610,7 +610,7 @@ namespace Showcase {
         }
 
         void ConsoleMenu(GameContext& ctx, ShowcaseScene& s, const char* backToLab) {
-            if (!Retro::BeginMenuBar("PHISIKS SHOWCASE")) return;
+            if (!Retro::BeginMenuBar("OGEN SHOWCASE")) return;
             if (ImGui::BeginMenu("File")) {
                 if (ImGui::MenuItem("Restart demo", "R") && ctx.scenes) ctx.scenes->RequestReload();
                 if (backToLab && ImGui::MenuItem("Back to the samples") && ctx.scenes) ctx.scenes->Request(backToLab);

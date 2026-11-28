@@ -1,9 +1,9 @@
-// PHISIKS editor viewport: camera viewport fitting, 4-way view, gizmo, picking, framing.
+// OGEN editor viewport: camera viewport fitting, 4-way view, gizmo, picking, framing.
 #include "EditorInternal.h"
 
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/UI/ImGuiLayer.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/UI/ImGuiLayer.h"
 
 #include <imgui.h>
 #include <ImGuizmo.h>
@@ -16,7 +16,7 @@
 #include <cmath>
 #include <limits>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Editor {
     namespace {

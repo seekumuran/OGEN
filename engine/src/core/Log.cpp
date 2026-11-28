@@ -1,4 +1,4 @@
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Core/Log.h"
 
 #include <chrono>
 #include <deque>
@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <mutex>
 
-namespace Phisiks::Log {
+namespace Ogen::Log {
     namespace {
         std::ofstream g_file;
         std::string g_path;
@@ -60,7 +60,7 @@ namespace Phisiks::Log {
     void Write(Level level, const std::string& message) {
         const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_start).count();
         char prefix[48];
-        std::snprintf(prefix, sizeof(prefix), "[%9.3f] [PHISIKS %s] ", seconds, LevelTag(level));
+        std::snprintf(prefix, sizeof(prefix), "[%9.3f] [OGEN %s] ", seconds, LevelTag(level));
 
         std::lock_guard<std::mutex> lock(g_mutex);
         if (g_consoleToStderr) std::cerr << prefix << message << "\n";

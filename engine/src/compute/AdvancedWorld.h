@@ -9,9 +9,9 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks { class Scene; }
+namespace Ogen { class Scene; }
 
-namespace Phisiks::Advanced {
+namespace Ogen::Advanced {
     bool Init();                 // after the renderer (needs the GL context and programs)
     void Shutdown();
     bool Available();

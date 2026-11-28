@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace Phisiks::Audio::Wav {
+namespace Ogen::Audio::Wav {
     namespace {
         constexpr uint16_t FORMAT_PCM = 1;
         constexpr uint16_t FORMAT_FLOAT = 3;

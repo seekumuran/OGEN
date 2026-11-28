@@ -17,7 +17,7 @@
 #include <utility>
 #include <vector>
 
-namespace Phisiks::Render::GL {
+namespace Ogen::Render::GL {
 
     enum class Tier { GL46, GL41 };
     void SetTier(Tier tier);

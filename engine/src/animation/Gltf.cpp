@@ -5,9 +5,9 @@
 // (translation / rotation / scale; STEP, LINEAR, CUBICSPLINE), metallic-roughness materials with a
 // base-colour texture (PNG / JPEG via stb_image). Not supported: sparse accessors, morph targets,
 // cameras / lights, KHR extensions (ignored, with a warning when required).
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
 
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
@@ -25,7 +25,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace Phisiks::Animation {
+namespace Ogen::Animation {
     namespace {
         using json = nlohmann::json;
 

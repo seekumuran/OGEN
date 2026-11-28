@@ -1,8 +1,8 @@
-#include "Phisiks/Core/Profiler.h"
+#include "Ogen/Core/Profiler.h"
 
 #include <algorithm>
 
-namespace Phisiks {
+namespace Ogen {
 
     Profiler& Profiler::Get() {
         static Profiler profiler;

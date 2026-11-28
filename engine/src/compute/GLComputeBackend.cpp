@@ -1,6 +1,6 @@
-// Phisiks::Compute backends: OpenGL 4.6 compute, the multi-threaded CPU backend, OpenCL/SYCL hooks.
-#include "Phisiks/Compute/Compute.h"
-#include "Phisiks/Core/Log.h"
+// Ogen::Compute backends: OpenGL 4.6 compute, the multi-threaded CPU backend, OpenCL/SYCL hooks.
+#include "Ogen/Compute/Compute.h"
+#include "Ogen/Core/Log.h"
 #include "render/RendererInternal.h"
 #include "render/gl/GLObjects.h"
 #include "compute/ThreadPool.h"
@@ -13,7 +13,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace Phisiks::Compute {
+namespace Ogen::Compute {
     const char* ToString(BackendType type) {
         switch (type) {
             case BackendType::OpenGL: return "OpenGL";

@@ -1,9 +1,9 @@
-// Retro deck editor skin, dark retro hardware-console look (see Phisiks/UI/RetroDeck.h). Every
+// Retro deck editor skin, dark retro hardware-console look (see Ogen/UI/RetroDeck.h). Every
 // element is drawn with ImGui draw lists: bevels are two-tone 1 px lines (dark-steel #3E4356
 // top/left, pure black #07080B bottom/right for raised parts, the reverse for recessed ones),
 // etched group frames are a black groove with a dark-steel ridge, gradients are multi-colour
 // rectangles. No bright surfaces: obsidian / gunmetal panels, silver-white + amber text, black LCDs.
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 
@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::UI::Retro {
+namespace Ogen::UI::Retro {
     namespace {
         FrameStats g_current, g_last;
 

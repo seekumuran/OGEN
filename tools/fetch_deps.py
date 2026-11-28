@@ -20,7 +20,7 @@ import urllib.request
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VENDOR = os.environ.get("PHISIKS_VENDOR_DIR") or os.path.join(ROOT, "vendor")
+VENDOR = os.environ.get("OGEN_VENDOR_DIR") or os.path.join(ROOT, "vendor")
 FORCE = "--force" in sys.argv
 
 GLM = "1.0.1"

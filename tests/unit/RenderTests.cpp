@@ -17,10 +17,10 @@
 #include <map>
 #include <set>
 
-using namespace Phisiks;
-using namespace Phisiks::Render;
-namespace Cache = Phisiks::Render::ShaderCacheFormat;
-namespace RM = Phisiks::Render::RenderMath;
+using namespace Ogen;
+using namespace Ogen::Render;
+namespace Cache = Ogen::Render::ShaderCacheFormat;
+namespace RM = Ogen::Render::RenderMath;
 
 namespace {
     Cache::ProgramBlob SampleBlob(uint64_t key) {
@@ -32,7 +32,7 @@ namespace {
     }
 
     std::filesystem::path TempDir() {
-        auto dir = std::filesystem::temp_directory_path() / "phisiks_render_tests";
+        auto dir = std::filesystem::temp_directory_path() / "ogen_render_tests";
         std::filesystem::create_directories(dir);
         return dir;
     }

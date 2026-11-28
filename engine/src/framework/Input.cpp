@@ -1,10 +1,10 @@
-#include "Phisiks/Framework/Input.h"
+#include "Ogen/Framework/Input.h"
 
-#include "Phisiks/Core/InputState.h"
+#include "Ogen/Core/InputState.h"
 
 #include <glm/geometric.hpp>
 
-namespace Phisiks {
+namespace Ogen {
     namespace {
         enum class Source { Key, Mouse };
         struct Binding { Source source; int code; };

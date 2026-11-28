@@ -2,23 +2,25 @@
 // feature history, feature properties, inspection, export) and the viewport tools (sketch editor on
 // the sketch plane, face / edge picking for fillets, chamfers and measurement).
 //
-// A part is an entity with a cadModel component; its document (Phisiks/Cad/Document.h) is the
+// A part is an entity with a cadModel component; its document (Ogen/Cad/Document.h) is the
 // authored data. Every edit made here rewrites cadModel.document and notes an edit, so the editor's
 // undo / redo, saving, play-mode snapshots and the agent interface handle CAD like any other
-// component. CadSync regenerates a part when its document revision changes and replaces the mesh
-// CadModel::MeshName(guid), which the renderer draws for the entity.
+// component. CadSync regenerates a part when its document revision changes. Builds are shared by
+// content: entities with the same document, or linked to the same .ogcad definition (`source`), use
+// one regeneration and one mesh "cad:<content hash>" (instancing for repeated parts: valves, bolts).
 #include "EditorInternal.h"
 
-#include "Phisiks/Assets/AssetDatabase.h"
-#include "Phisiks/Cad/Document.h"
-#include "Phisiks/Cad/Expression.h"
-#include "Phisiks/Cad/Kernel.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/SceneSerializer.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/Assets/AssetDatabase.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Cad/Document.h"
+#include "Ogen/Cad/Expression.h"
+#include "Ogen/Cad/Kernel.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/SceneSerializer.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 
@@ -31,29 +33,61 @@
 #include <fstream>
 #include <limits>
 #include <map>
+#include <memory>
+#include <iterator>
 #include <sstream>
 #include <unordered_map>
 
-using namespace Phisiks;
+using namespace Ogen;
 namespace fs = std::filesystem;
-namespace Cad = Phisiks::Cad;
-namespace Retro = Phisiks::UI::Retro;
+namespace Cad = Ogen::Cad;
+namespace Retro = Ogen::UI::Retro;
 
 namespace Editor {
     namespace {
         constexpr double PI = 3.14159265358979323846;
 
-        struct Part {
-            uint64_t revision = 0;
+        // One regeneration of one distinct document (shared by every entity whose document text, or
+        // linked definition, is identical).
+        struct Built {
+            uint64_t hash = 0;
             Cad::Document doc;
-            std::string loadError;              // the document JSON did not parse
+            std::string loadError;
             Cad::RegenerateResult result;
             Cad::Tessellation mesh;             // document units
             Cad::Properties properties;
             double buildMs = 0.0;
             bool hasMesh = false;
+            std::string meshName;
+            ~Built();
+        };
+        std::unordered_map<uint64_t, std::shared_ptr<Built>> g_builds;   // by content hash
+        // The last user of a build is gone: its mesh goes too, unless a newer build of the same content
+        // (same mesh name) has replaced it in the cache.
+        Built::~Built() { if (hasMesh && !g_builds.count(hash)) Render::ReleaseMesh(meshName); }
+
+        struct Part {
+            uint64_t revision = 0;
+            std::shared_ptr<Built> built;
+            Cad::Document doc;                  // this entity's copy (the editor edits it)
+            std::string loadError;              // the document JSON did not parse (or the definition is missing)
+            Cad::RegenerateResult result;
+            Cad::Tessellation mesh;
+            Cad::Properties properties;
+            double buildMs = 0.0;
+            bool hasMesh = false;
+            bool shared = false;                // the build was reused from another entity / definition
+            std::string sourcePath;             // linked definition: the file, and its time stamp
+            std::filesystem::file_time_type sourceStamp{};
         };
         std::unordered_map<uint64_t, Part> g_parts;      // by entity guid
+        uint64_t g_buildsMade = 0, g_buildsReused = 0;
+
+        uint64_t Fnv1a(const std::string& text) {
+            uint64_t h = 1469598103934665603ull;
+            for (unsigned char c : text) { h ^= c; h *= 1099511628211ull; }
+            return h ? h : 1;
+        }
 
         // ---- UI state
         uint64_t g_partGuid = 0;            // the part the UI state belongs to
@@ -97,46 +131,102 @@ namespace Editor {
             return ProjectAssets().Resolve(reference);
         }
 
-        void Build(Entity e, CadModel& cad, Part& part) {
+        std::shared_ptr<Built> BuildShared(uint64_t hash, const std::string& text) {
+            auto& slot = g_builds[hash];
+            if (slot) { ++g_buildsReused; return slot; }
             const auto t0 = std::chrono::steady_clock::now();
-            part.revision = cad.revision;
-            part.loadError.clear();
-            part.result = {};
-            part.mesh = {};
-            part.properties = {};
+            auto b = std::make_shared<Built>();
+            b->hash = hash;
             std::string error;
-            if (!LoadDocument(cad, part.doc, &error)) { part.loadError = error; part.doc = Cad::Document(); }
+            if (!text.empty() && !Cad::Document::FromJson(text, b->doc, &error)) { b->loadError = error; b->doc = Cad::Document(); }
             else {
-                part.result = part.doc.Regenerate(ResolveAsset);
-                const Cad::Shape shape = part.doc.Result();
+                b->result = b->doc.Regenerate(ResolveAsset);
+                const Cad::Shape shape = b->doc.Result();
                 if (shape) {
-                    part.properties = Cad::Kernel::Measure(shape);
-                    const double diag = glm::length(part.properties.boundsMax - part.properties.boundsMin);
-                    part.mesh = Cad::Kernel::Tessellate(shape, std::max(diag * 0.0015, 1e-4), 0.3);
+                    b->properties = Cad::Kernel::Measure(shape);
+                    const double diag = glm::length(b->properties.boundsMax - b->properties.boundsMin);
+                    b->mesh = Cad::Kernel::Tessellate(shape, std::max(diag * 0.0015, 1e-4), 0.3);
                 }
             }
-            const std::string name = CadModel::MeshName(e.GetGuid());
-            if (!part.mesh.indices.empty()) {
-                const float scale = float(Cad::MetresPerUnit(part.doc.unit));
+            b->meshName = CadModel::MeshNameFor(hash);
+            if (!b->mesh.indices.empty()) {
+                const float scale = float(Cad::MetresPerUnit(b->doc.unit));
                 Render::MeshData data;
-                data.vertices.resize(part.mesh.positions.size());
+                data.vertices.resize(b->mesh.positions.size());
                 for (size_t i = 0; i < data.vertices.size(); ++i) {
-                    data.vertices[i].position = part.mesh.positions[i] * scale;
-                    data.vertices[i].normal = part.mesh.normals[i];
-                    data.vertices[i].uv = glm::vec2(part.mesh.positions[i].x, part.mesh.positions[i].y) * scale;
+                    data.vertices[i].position = b->mesh.positions[i] * scale;
+                    data.vertices[i].normal = b->mesh.normals[i];
+                    data.vertices[i].uv = glm::vec2(b->mesh.positions[i].x, b->mesh.positions[i].y) * scale;
                 }
-                data.indices = part.mesh.indices;
-                part.hasMesh = Render::ReplaceMesh(name, data);
+                data.indices = b->mesh.indices;
+                b->hasMesh = Render::ReplaceMesh(b->meshName, data);
             }
-            else {
-                Render::ReleaseMesh(name);
+            b->buildMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+            ++g_buildsMade;
+            slot = b;
+            return b;
+        }
+
+        // The document text of a part: embedded, or read from its linked definition.
+        bool PartText(const CadModel& cad, Part& part, std::string& text, std::string& error) {
+            part.sourcePath.clear();
+            if (cad.source.empty()) { text = cad.document; return true; }
+            const std::string path = Assets::Resolve(cad.source).empty() ? ResolveAsset(cad.source) : Assets::Resolve(cad.source);
+            if (path.empty()) { error = "the linked definition '" + cad.source + "' is missing"; return false; }
+            std::ifstream in(path, std::ios::binary);
+            if (!in) { error = "cannot read the linked definition '" + path + "'"; return false; }
+            text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+            part.sourcePath = path;
+            std::error_code ec;
+            part.sourceStamp = std::filesystem::last_write_time(path, ec);
+            return true;
+        }
+
+        void Build(Entity e, CadModel& cad, Part& part) {
+            part.revision = cad.revision;
+            std::string text, error;
+            if (!PartText(cad, part, text, error)) {
+                part.built.reset();
+                part.loadError = error;
+                part.doc = Cad::Document();
+                part.result = {};
+                part.mesh = {};
+                part.properties = {};
                 part.hasMesh = false;
+                cad.meshReady = false;
+                cad.meshName.clear();
+                cad.builtRevision = cad.revision;
+                Log::Warning() << "CAD: '" << e.GetName() << "': " << error;
+                return;
             }
-            cad.meshReady = part.hasMesh;
+            const uint64_t hash = Fnv1a(text);
+            const bool existed = g_builds.count(hash) != 0;
+            part.built = BuildShared(hash, text);
+            const Built& b = *part.built;
+            part.shared = existed;
+            part.doc = b.doc;
+            part.loadError = b.loadError;
+            part.result = b.result;
+            part.mesh = b.mesh;
+            part.properties = b.properties;
+            part.buildMs = existed ? 0.0 : b.buildMs;
+            part.hasMesh = b.hasMesh;
+            cad.meshName = b.meshName;
+            cad.meshReady = b.hasMesh;
             cad.builtRevision = cad.revision;
-            part.buildMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-            if (!part.loadError.empty()) Log::Warning() << "CAD: '" << e.GetName() << "': " << part.loadError;
-            else if (!part.result.ok && !part.result.firstError.empty()) Log::Info() << "CAD: '" << e.GetName() << "': " << part.result.firstError;
+            if (!existed) {
+                if (!b.loadError.empty()) Log::Warning() << "CAD: '" << e.GetName() << "': " << b.loadError;
+                else if (!b.result.ok && !b.result.firstError.empty()) Log::Info() << "CAD: '" << e.GetName() << "': " << b.result.firstError;
+            }
+        }
+
+        // Builds no part uses any more: their meshes are released.
+        void ReleaseUnusedBuilds() {
+            for (auto it = g_builds.begin(); it != g_builds.end();) {
+                if (it->second.use_count() > 1) { ++it; continue; }
+                std::shared_ptr<Built> last = std::move(it->second);
+                it = g_builds.erase(it);   // erased first: the destructor then releases the mesh
+            }
         }
 
         Part* PartOf(Entity e) {
@@ -717,6 +807,8 @@ namespace Editor {
         auto num = [](double v) { char t[40]; std::snprintf(t, sizeof(t), "%.10g", std::isfinite(v) ? v : 0.0); return std::string(t); };
         const Cad::Properties& p = part.properties;
         o << "{\"kernel\":" << str(Cad::Kernel::Name()) << ",\"unit\":" << str(Cad::UnitSymbol(part.doc.unit))
+          << ",\"source\":" << str(cad.source) << ",\"sharedBuild\":" << (part.shared ? "true" : "false")
+          << ",\"mesh\":" << str(cad.meshName)
           << ",\"ok\":" << (part.loadError.empty() && part.result.ok ? "true" : "false")
           << ",\"error\":" << str(!part.loadError.empty() ? part.loadError : part.result.firstError)
           << ",\"buildMilliseconds\":" << num(part.buildMs) << ",\"meshTriangles\":" << part.mesh.indices.size() / 3
@@ -763,8 +855,8 @@ namespace Editor {
 
     namespace Internal {
         void CadReset() {
-            for (const auto& [guid, part] : g_parts) Render::ReleaseMesh(CadModel::MeshName(guid));
             g_parts.clear();
+            ReleaseUnusedBuilds();
             g_partGuid = 0;
             g_feature = 0;
             ResetTools();
@@ -778,16 +870,22 @@ namespace Editor {
             scene.Each<CadModel>([&](Entity e, CadModel& cad) {
                 if (scene.IsPendingDestroy(e)) return;
                 Part& part = g_parts[e.GetGuid()];
-                if (cad.builtRevision != cad.revision || part.revision != cad.revision || (part.hasMesh && !cad.meshReady)) Build(e, cad, part);
-                else if (part.hasMesh && !Render::HasMesh(CadModel::MeshName(e.GetGuid()))) Build(e, cad, part);   // renderer restarted
+                bool stale = cad.builtRevision != cad.revision || part.revision != cad.revision || (part.hasMesh && !cad.meshReady) || cad.meshName.empty() != !part.hasMesh;
+                if (!stale && !part.sourcePath.empty()) {   // a linked definition changed on disk
+                    std::error_code ec;
+                    stale = std::filesystem::last_write_time(part.sourcePath, ec) != part.sourceStamp;
+                    if (stale) g_builds.erase(part.built ? part.built->hash : 0);
+                }
+                if (stale) Build(e, cad, part);
+                else if (part.hasMesh && !Render::HasMesh(cad.meshName)) { if (part.built) g_builds.erase(part.built->hash); part.built.reset(); Build(e, cad, part); }   // renderer restarted
             });
             for (auto it = g_parts.begin(); it != g_parts.end();) {   // parts whose entity (or component) is gone
                 Entity e = scene.FindByGuid(it->first);
                 if (e && e.Has<CadModel>() && !scene.IsPendingDestroy(e)) { ++it; continue; }
-                Render::ReleaseMesh(CadModel::MeshName(it->first));
                 if (g_partGuid == it->first) { g_partGuid = 0; ResetTools(); }
                 it = g_parts.erase(it);
             }
+            ReleaseUnusedBuilds();
         }
 
         bool CadBlocksGizmo() { return g_partGuid != 0 && (g_sketching || g_pick != Pick::None); }
@@ -798,6 +896,24 @@ namespace Editor {
             if (g_partGuid != e.GetGuid()) { g_partGuid = e.GetGuid(); g_feature = 0; ResetTools(); g_status.clear(); }
             if (!ImGui::CollapsingHeader("CAD part", ImGuiTreeNodeFlags_DefaultOpen)) return;
             const bool playing = CurrentMode() == Mode::Play;
+            if (const CadModel& linked = e.Get<CadModel>(); !linked.source.empty()) {
+                // A linked definition is shared by every entity that uses it: shown here, edited in its
+                // own part (or after MAKE LOCAL COPY, which gives this entity its own document).
+                ImGui::TextColored(Phosphor(), "linked definition");
+                ImGui::TextWrapped("%s", linked.source.c_str());
+                if (!part->loadError.empty()) ImGui::TextColored(ImVec4(1, 0.4f, 0.35f, 1), "%s", part->loadError.c_str());
+                ImGui::TextDisabled("one build shared by %ld entities", part->built ? long(part->built.use_count() - 1) : 0L);
+                if (!playing && Retro::Button("MAKE LOCAL COPY", -1.0f) && part->loadError.empty()) {
+                    CadModel& cad = e.Get<CadModel>();
+                    cad.document = part->doc.ToJson();
+                    cad.source.clear();
+                    ++cad.revision;
+                    NoteEdit();
+                }
+                ImGui::SeparatorText("inspect");
+                Inspection(*part);
+                return;
+            }
             ImGui::TextDisabled("kernel: %s", Cad::Kernel::Name().c_str());
             if (!Cad::Kernel::Available()) ImGui::TextColored(Amber(), "built without a geometry kernel: sketches only");
             if (!part->loadError.empty()) { ImGui::TextColored(ImVec4(1, 0.4f, 0.35f, 1), "%s", part->loadError.c_str()); return; }

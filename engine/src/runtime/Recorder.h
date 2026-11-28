@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-namespace Phisiks {
+namespace Ogen {
     class Scene;
 
     class Recorder {

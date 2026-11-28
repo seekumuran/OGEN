@@ -2,11 +2,11 @@
 
 #include <unordered_map>
 
-namespace Phisiks::Render::Shaders {
+namespace Ogen::Render::Shaders {
     namespace {
         struct Embedded { const char* name; const char* source; };
         const Embedded EMBEDDED[] = {
-#include "phisiks/EmbeddedShaders.inc"
+#include "ogen/EmbeddedShaders.inc"
         };
 
         std::unordered_map<std::string, std::string>& Overrides() {

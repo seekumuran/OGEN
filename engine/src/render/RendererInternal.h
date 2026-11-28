@@ -1,8 +1,8 @@
 #pragma once
 // Engine-side renderer control (the scene backend and the Application drive these).
 
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Components.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Components.h"
 
 #include <glm/mat4x4.hpp>
 
@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::Render::Internal {
+namespace Ogen::Render::Internal {
     bool Init();                    // needs a current GL 4.6 context; loads GL entry points
     void Shutdown();
     bool IsInitialized();

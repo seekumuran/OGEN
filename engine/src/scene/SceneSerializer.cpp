@@ -1,20 +1,20 @@
-// JSON scene files (see Phisiks/Scene/SceneSerializer.h). Uses nlohmann/json (MIT, vendor/).
+// JSON scene files (see Ogen/Scene/SceneSerializer.h). Uses nlohmann/json (MIT, vendor/).
 //
 // Every component type is described once, by a codec (key, write, patch), and every operation goes
 // through the same table: scene files, entity JSON (undo history, duplicate, clipboard), component
 // JSON (inspector undo, the agent interface) and play-mode snapshots.
-#include "Phisiks/Scene/SceneSerializer.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Fields.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Framework/GameplayComponents.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/VFX/VFX.h"
-#include "Phisiks/World/Terrain.h"
+#include "Ogen/Scene/SceneSerializer.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Fields.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Framework/GameplayComponents.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/VFX/VFX.h"
+#include "Ogen/World/Terrain.h"
 
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
@@ -35,7 +35,7 @@
 #include <stdexcept>
 #include <unordered_map>
 
-namespace Phisiks::SceneSerializer {
+namespace Ogen::SceneSerializer {
     namespace {
         using json = nlohmann::json;
         using namespace Physics;
@@ -386,13 +386,19 @@ namespace Phisiks::SceneSerializer {
                 try { doc = json::parse(c.document); } catch (...) { doc = c.document; }
             }
             j = { { "document", doc } };
+            if (!c.source.empty()) j["source"] = c.source;
         }
         void Patch(const json& j, CadModel& c) {
+            if (j.contains("source")) {
+                if (!j.at("source").is_string()) throw std::runtime_error("cadModel.source must be a string (an asset reference)");
+                const std::string source = j.at("source").get<std::string>();
+                if (source != c.source) { c.source = source; ++c.revision; }
+            }
             if (!j.contains("document")) return;
             const json& d = j.at("document");
             std::string text;
             if (d.is_object()) {
-                if (!d.empty() && d.value("format", std::string()) != "phisiks-cad") throw std::runtime_error("cadModel.document must be a PHISIKS CAD document (\"format\": \"phisiks-cad\")");
+                if (!d.empty() && d.value("format", std::string()) != "ogen-cad" && d.value("format", std::string()) != "phisiks-cad") throw std::runtime_error("cadModel.document must be an OGEN CAD document (\"format\": \"ogen-cad\")");
                 text = d.empty() ? std::string() : d.dump();
             }
             else throw std::runtime_error("cadModel.document must be an object");
@@ -554,11 +560,12 @@ namespace Phisiks::SceneSerializer {
         // Scene files: parse + validate (version, structure, parent indices, ids).
         json ParseScene(const std::string& text) {
             json root = json::parse(text);
-            if (!root.is_object() || root.value("format", std::string()) != "phisiks-scene" || !root.contains("entities") || !root["entities"].is_array())
-                throw std::runtime_error("not a phisiks-scene file");
+            const std::string format = root.is_object() ? root.value("format", std::string()) : std::string();
+            if (!root.is_object() || (format != "ogen-scene" && format != "phisiks-scene") || !root.contains("entities") || !root["entities"].is_array())
+                throw std::runtime_error("not an ogen-scene file");
             const int version = !root.contains("version") ? 1 : root["version"].is_number_integer() ? root["version"].get<int>() : -1;   // no key: version 1
             if (version < 1 || version > FORMAT_VERSION)
-                throw std::runtime_error("unsupported phisiks-scene version " + std::to_string(version) + " (this build reads 1.." + std::to_string(FORMAT_VERSION) + ")");
+                throw std::runtime_error("unsupported ogen-scene version " + std::to_string(version) + " (this build reads 1.." + std::to_string(FORMAT_VERSION) + ")");
             const json& list = root["entities"];
             std::set<uint64_t> guids;
             for (size_t i = 0; i < list.size(); ++i) {
@@ -582,7 +589,7 @@ namespace Phisiks::SceneSerializer {
     // ==================================================================== scene files
     std::string ToJson(Scene& scene, bool pretty) {
         json root;
-        root["format"] = "phisiks-scene";
+        root["format"] = "ogen-scene";
         root["version"] = FORMAT_VERSION;
         root["name"] = scene.Name();
         std::vector<Entity> entities;   // stable order: by entity id

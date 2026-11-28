@@ -1,5 +1,5 @@
 #include "core/CrashHandler.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Core/Log.h"
 
 #if defined(_WIN32)
 #ifndef NOMINMAX
@@ -13,7 +13,7 @@
 #include <cstring>
 #include <string>
 
-namespace Phisiks::CrashHandler {
+namespace Ogen::CrashHandler {
     namespace {
         std::string g_dumpDirectory;
         std::atomic<bool> g_reported{ false };
@@ -158,7 +158,7 @@ namespace Phisiks::CrashHandler {
 #include <string>
 #include <unistd.h>
 
-namespace Phisiks::CrashHandler {
+namespace Ogen::CrashHandler {
     namespace {
         std::string g_crashPath;
         std::atomic<bool> g_reported{ false };

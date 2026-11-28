@@ -1,6 +1,6 @@
 # Known Issues
 
-Status for PHISIKS 1.1. The first sections cover the 1.1 product (platforms, editor, CAD, PAI, SDK, packaging). The later sections are the engine's known limitations, recorded per development phase. They still apply unless marked fixed.
+Status for OGEN 1.1. The first sections cover the 1.1 product (platforms, editor, CAD, PAI, SDK, packaging). The later sections are the engine's known limitations, recorded per development phase. They still apply unless marked fixed.
 
 ## Platforms (1.1)
 
@@ -12,7 +12,7 @@ Status for PHISIKS 1.1. The first sections cover the 1.1 product (platforms, edi
 
 macOS-specific limitations, by design:
 
-- macOS OpenGL stops at 4.1 and is deprecated by Apple. PHISIKS always uses its 4.1 tier there: CPU culling, CPU compute (particles, XPBD, fields), and texture-buffer storage instead of SSBOs. GPU compute paths and Hi-Z occlusion are not available.
+- macOS OpenGL stops at 4.1 and is deprecated by Apple. OGEN always uses its 4.1 tier there: CPU culling, CPU compute (particles, XPBD, fields), and texture-buffer storage instead of SSBOs. GPU compute paths and Hi-Z occlusion are not available.
 - PhysX is not supported. macOS uses the built-in physics solver.
 - Programs are plain executables (not `.app` bundles), unsigned and not notarised. Gatekeeper blocks them until the quarantine flag is removed (`xattr -dr com.apple.quarantine <folder>`).
 - A future Metal or Vulkan backend would be a renderer rewrite. It is not part of 1.1.
@@ -26,7 +26,7 @@ macOS-specific limitations, by design:
 - **Material edits are shared.** A material is edited by name, so every part that uses it changes (the inspector says so).
 - **Unsaved-changes tracking** covers edits made through the editor (inspector, gizmo, hierarchy, create / delete, workspace panels). Changes made by running scene logic, such as physics moving bodies or a mission animating parts, are not counted as edits.
 - **Panel layout** is fixed: left column, right column and bottom dock, each resizable with its splitter. Panels cannot be undocked or rearranged, and the layout is not saved between sessions.
-- **UI scale** follows the monitor's content scale at startup (Windows / Linux). Moving the window to a monitor with a different scale does not rescale it. Override with `PHISIKS_UI_SCALE`.
+- **UI scale** follows the monitor's content scale at startup (Windows / Linux). Moving the window to a monitor with a different scale does not rescale it. Override with `OGEN_UI_SCALE`.
 - The Windows programs are console applications, so a console window with the log opens next to the editor.
 
 ## CAD (1.1)
@@ -37,7 +37,7 @@ See [docs/CAD.md](docs/CAD.md#7-limitations) for the full list. In short:
 - Fillet / chamfer edges are referenced by position and direction; large model changes can lose the reference (the feature then fails with "edge reference lost" and the edges must be picked again).
 - Regeneration rebuilds the whole history on the main thread when a part changes (measured 5-130 ms for the test parts; long histories or large imports take longer).
 - STEP export writes shape geometry only (no colours, names or assembly structure). STL imports are faceted shells.
-- The kernel (Open CASCADE) is built from source by `tools/build_occt.py`; without it (`-DPHISIKS_CAD_KERNEL=None`) sketches and documents work but no solids are built.
+- The kernel (Open CASCADE) is built from source by `tools/build_occt.py`; without it (`-DOGEN_CAD_KERNEL=None`) sketches and documents work but no solids are built.
 
 ## Agent interface, PAI (1.1)
 
@@ -45,24 +45,24 @@ See [docs/PAI.md](docs/PAI.md#7-security-model). stdio transport only (no networ
 
 ## SDK (1.1)
 
-- The libraries are static (except `PhisiksCad`): build applications with the same compiler family and version as the SDK. No binary compatibility between versions.
+- The libraries are static (except `OgenCad`): build applications with the same compiler family and version as the SDK. No binary compatibility between versions.
 - Tested: install + out-of-tree consumer build and run on Windows (ctest `SdkConsumer`, locally). CI runs the same test on Windows, Linux and macOS; see RELEASE_NOTES.md for what was verified where.
 
 ## Packaging (1.1)
 
 - Archives are unsigned. Windows SmartScreen may warn on first launch.
 - The release contains only the three archives built by the `release` workflow on GitHub's runners (`-win64`, `-linux-x86_64`, `-macos-arm64`). All three use the native physics backend, so **no PhysX build is published**; PhysX is available when building from source on Windows.
-- Each archive contains `BUILD_INFO.txt` (commit, CI run, compiler, CMake version, backends). Configure detects pre-release toolchains (Visual Studio Preview / Insiders, CMake release candidates) and blocks packaging with them; `PHISIKS_ALLOW_PREVIEW_TOOLCHAIN=ON` allows a local test package, which is named `...-preview-toolchain` and is never published.
-- Logs, crash dumps and saves default to paths relative to the working directory (`Build/runs/latest`) and next to the executable (scene files). If those folders are not writable, they go to the per-user data folder instead: `%LOCALAPPDATA%\Phisiks`, `~/Library/Application Support/Phisiks`, `~/.local/share/phisiks`.
+- Each archive contains `BUILD_INFO.txt` (commit, CI run, compiler, CMake version, backends). Configure detects pre-release toolchains (Visual Studio Preview / Insiders, CMake release candidates) and blocks packaging with them; `OGEN_ALLOW_PREVIEW_TOOLCHAIN=ON` allows a local test package, which is named `...-preview-toolchain` and is never published.
+- Logs, crash dumps and saves default to paths relative to the working directory (`Build/runs/latest`) and next to the executable (scene files). If those folders are not writable, they go to the per-user data folder instead: `%LOCALAPPDATA%\Ogen`, `~/Library/Application Support/Ogen`, `~/.local/share/ogen`.
 
 ## Intel OpenGL driver: cold shader compiles
-Some Intel drivers (seen on UHD Graphics, driver 32.0.101.7076) corrupted the heap while compiling very large GLSL programs from source. The Phisiks renderer:
+Some Intel drivers (seen on UHD Graphics, driver 32.0.101.7076) corrupted the heap while compiling very large GLSL programs from source. The OGEN renderer:
 - keeps its programs small (29 programs since P7, each one compute or graphics pass);
 - compiles them only at startup, one at a time;
 - caches the binaries on disk (warm start 5–8 ms);
 - journals each compile, so a run that dies inside the driver is detected and that program is rebuilt with optimisations off.
 
-No crash has been observed with the Phisiks shaders: more than 10 cold compiles of 108–138 ms each (7 programs), plus a 610 ms first-ever compile; with P7's 29 programs a cold compile takes about 520 ms. If one occurs, the next start reports which program was being compiled.
+No crash has been observed with the OGEN shaders: more than 10 cold compiles of 108–138 ms each (7 programs), plus a 610 ms first-ever compile; with P7's 29 programs a cold compile takes about 520 ms. If one occurs, the next start reports which program was being compiled.
 
 ## Intel OpenGL driver: limits and quirks found in P7
 - Only 16 shader-storage buffer bindings (and 16 storage blocks per stage). Graphics passes use bindings 1–3 and 9–12, compute passes 4–8 and 13–15.
@@ -89,7 +89,7 @@ No crash has been observed with the Phisiks shaders: more than 10 cold compiles 
 - Headless runs have no renderer, so they export data (CSV) but not PNG frames; use `--hidden` for frames.
 
 ## Input focus
-Keyboard state comes from GLFW, so the focused window receives keys. When a PHISIKS window appears it takes focus. The runtime tests disable hardware input, so stray keystrokes can't affect a run. Run them with `--hidden` (as ctest does): a visible test window that is resized, maximised or minimised by the desktop during a run changes the frame size and breaks pixel checks.
+Keyboard state comes from GLFW, so the focused window receives keys. When an OGEN window appears it takes focus. The runtime tests disable hardware input, so stray keystrokes can't affect a run. Run them with `--hidden` (as ctest does): a visible test window that is resized, maximised or minimised by the desktop during a run changes the frame size and breaks pixel checks.
 
 ## P8 (cross-platform, studio)
 - **Linux / macOS builds (fixed since):** both now build in CI. See "Platforms (1.1)" above for what is verified.
@@ -132,4 +132,4 @@ Keyboard state comes from GLFW, so the focused window receives keys. When a PHIS
 
 ## P12 release packages (1.0; superseded by "Packaging (1.1)" above)
 - 1.0 built Windows and Linux archives in CI. The Linux archive was never launched on a Linux desktop. 1.1 adds a macOS build and creates the GitHub Release as a draft.
-- Executable names are the CMake target names (`Phisiks`, `PhisiksSamples`, `Showcase01_RoboticArm`, ...), not the `examples/` folder names.
+- Executable names are the CMake target names (`Ogen`, `OgenSamples`, `Showcase01_RoboticArm`, ...), not the `examples/` folder names.

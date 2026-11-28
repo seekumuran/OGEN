@@ -3,7 +3,7 @@
 //   primitive meshes, PBR/fog/attenuation reference functions (the GLSL in engine/shaders mirrors
 //   these exactly), shadow view fitting, frustum culling, and the built-in 5x7 font.
 
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/Render/Renderer.h"
 
 #include <glm/gtc/quaternion.hpp>
 #include <glm/mat4x4.hpp>
@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace Phisiks::Render::RenderMath {
+namespace Ogen::Render::RenderMath {
 
     // ------------------------------------------------------------------ primitives (unit sized)
     MeshData MakeCube();                                  // 1 m, 24 vertices (flat faces)

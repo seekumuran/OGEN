@@ -9,17 +9,17 @@
 #include "Editor.h"
 #include "EditorInternal.h"
 
-#include "Phisiks/Assets/AssetDatabase.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Cad/Document.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Platform/System.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/Assets/AssetDatabase.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Cad/Document.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Platform/System.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 
@@ -33,8 +33,8 @@
 #include <iterator>
 #include <map>
 
-using namespace Phisiks;
-namespace Retro = Phisiks::UI::Retro;
+using namespace Ogen;
+namespace Retro = Ogen::UI::Retro;
 namespace fs = std::filesystem;
 
 namespace Editor {
@@ -126,7 +126,7 @@ namespace Editor {
             else if (a.type == AssetType::Model) g_previewText = "glTF 2.0 model: placed with a SkinnedModel component (clips, skinning)";
             else if (a.type == AssetType::Audio) g_previewText = "WAV clip, " + Bytes(a.size);
             else if (a.type == AssetType::Cad) g_previewText = "CAD exchange file (B-rep): open it in a CAD workspace (Workspace > CAD part)";
-            else if (a.type == AssetType::CadDocument) g_previewText = "PHISIKS parametric part: open it in a CAD workspace";
+            else if (a.type == AssetType::CadDocument) g_previewText = "OGEN parametric part: open it in a CAD workspace";
             else g_previewText = ToString(a.type);
         }
 
@@ -134,7 +134,7 @@ namespace Editor {
                                               || t == AssetType::Cad || t == AssetType::CadDocument; }
 
         // A CAD document for a CAD asset: STEP / IGES become an Import feature that keeps the exact
-        // geometry (BREP) in the part; a .phcad file is the parametric document itself.
+        // geometry (BREP) in the part; a .ogcad file is the parametric document itself.
         bool CadDocumentFor(const AssetInfo& a, const std::string& reference, std::string& out, std::string* status) {
             const std::string path = g_db.AbsolutePath(a.guid);
             if (a.type == AssetType::CadDocument) {
@@ -167,10 +167,10 @@ namespace Editor {
         const fs::path dir = fs::absolute(fs::path(directory), ec).lexically_normal();
         fs::create_directories(dir / "assets", ec);
         fs::create_directories(dir / "scenes", ec);
-        const fs::path marker = dir / "phisiks.project";
-        if (!fs::exists(marker, ec)) {
+        const fs::path marker = dir / "ogen.project";
+        if (!fs::exists(marker, ec) && !fs::exists(dir / "phisiks.project", ec)) {   // phisiks.project: a project made before the OGEN rename
             std::FILE* f = std::fopen(marker.string().c_str(), "wb");
-            if (f) { std::fprintf(f, "{\n  \"format\": \"phisiks-project\",\n  \"version\": 1,\n  \"name\": \"%s\"\n}\n", dir.filename().string().c_str()); std::fclose(f); }
+            if (f) { std::fprintf(f, "{\n  \"format\": \"ogen-project\",\n  \"version\": 1,\n  \"name\": \"%s\"\n}\n", dir.filename().string().c_str()); std::fclose(f); }
         }
         std::string error;
         if (!g_db.Open((dir / "assets").string(), &error)) { if (status) *status = "project: " + error; return false; }
@@ -302,7 +302,7 @@ namespace Editor {
         void AssetBrowser(GameContext& ctx, Scene* scene) {
             EnsureProject();
             const float s = GetLayout().scale;
-            // periodic refresh (picks up files added or changed outside PHISIKS)
+            // periodic refresh (picks up files added or changed outside OGEN)
             const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
             if (g_db.IsOpen() && now - g_refreshClock > 3.0) { g_lastRefresh = g_db.Refresh(); g_refreshClock = now; RefreshMissing(ctx); }
             if (scene && scene->Serial() != g_missingScene) RefreshMissing(ctx);
@@ -374,7 +374,7 @@ namespace Editor {
                         }
                     }
                     if (ImGui::BeginDragDropSource()) {   // drop on an entity in the hierarchy: assign
-                        ImGui::SetDragDropPayload("PHISIKS_ASSET", &a.guid, sizeof(a.guid));
+                        ImGui::SetDragDropPayload("OGEN_ASSET", &a.guid, sizeof(a.guid));
                         ImGui::Text("%s", a.name.c_str());
                         ImGui::EndDragDropSource();
                     }
@@ -465,7 +465,7 @@ namespace Editor {
         bool AcceptAssetDrop(GameContext& ctx, Entity target) {
             if (!ImGui::BeginDragDropTarget()) return false;
             bool done = false;
-            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("PHISIKS_ASSET")) {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("OGEN_ASSET")) {
                 uint64_t guid = 0;
                 std::memcpy(&guid, payload->Data, sizeof(guid));
                 done = AssignAsset(ctx, target, guid, &g_status);

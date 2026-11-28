@@ -3,7 +3,7 @@
 // colour from the GPU-sampled field (field_sample.comp). Drawn with lines.frag.
 #include "common.glsl"
 
-#ifdef PHISIKS_GL41
+#ifdef OGEN_GL41
 layout(binding = 13) uniform samplerBuffer u_sampleTexels;
 vec4 LoadSample(int i) { return texelFetch(u_sampleTexels, i); }
 #else

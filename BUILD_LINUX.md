@@ -1,4 +1,4 @@
-# Building PHISIKS on Linux
+# Building OGEN on Linux
 
 x86-64 (arm64 should work the same way, but it is not tested). Linux builds use the portable backends: the built-in physics solver (PhysX is not used on Linux) and miniaudio for audio.
 
@@ -23,7 +23,7 @@ sudo apt-get install -y build-essential cmake ninja-build python3 python3-venv g
     libgl1-mesa-dev libasound2-dev libglfw3-dev
 ```
 
-`libglfw3-dev` is optional. Without it, or with `-DPHISIKS_BUNDLED_GLFW=ON`, CMake builds GLFW 3.4 from source as a static library. That needs the X11 / Wayland development headers:
+`libglfw3-dev` is optional. Without it, or with `-DOGEN_BUNDLED_GLFW=ON`, CMake builds GLFW 3.4 from source as a static library. That needs the X11 / Wayland development headers:
 
 ```sh
 sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
@@ -46,7 +46,7 @@ This downloads the pinned dependencies into `vendor/` and their licence texts in
 python3 tools/build_occt.py --generator Ninja
 ```
 
-Downloads the pinned Open CASCADE 7.9.3 source (SHA-256 checked) and builds the modelling and data-exchange subset into `vendor/occt` (once). Without it PHISIKS builds without solids (`-DPHISIKS_CAD_KERNEL=None`). See [docs/CAD.md](docs/CAD.md).
+Downloads the pinned Open CASCADE 7.9.3 source (SHA-256 checked) and builds the modelling and data-exchange subset into `vendor/occt` (once). Without it OGEN builds without solids (`-DOGEN_CAD_KERNEL=None`). See [docs/CAD.md](docs/CAD.md).
 
 ## 3. Configure, build, test
 
@@ -59,7 +59,7 @@ ctest --preset linux-release                     # needs a display for the rende
 Without a display (servers, containers, CI), skip the tests that need an OpenGL window:
 
 ```sh
-cmake --preset linux-release -DPHISIKS_TEST_SKIP_RENDER=ON
+cmake --preset linux-release -DOGEN_TEST_SKIP_RENDER=ON
 cmake --build --preset linux-release
 ctest --preset linux-release                     # unit, layering, deterministic replay
 ```
@@ -68,7 +68,7 @@ The rendered runtime tests can also run on Mesa's software renderer under Xvfb:
 
 ```sh
 sudo apt-get install -y xvfb libgl1-mesa-dri
-xvfb-run -a -s "-screen 0 1280x800x24" ./Build/bin-linux-release/Release/PhisiksRuntimeTests --autotest --gl41 --hidden --run-dir Build/runs/linux
+xvfb-run -a -s "-screen 0 1280x800x24" ./Build/bin-linux-release/Release/OgenRuntimeTests --autotest --gl41 --hidden --run-dir Build/runs/linux
 ```
 
 Debug build: `cmake --preset linux-debug && cmake --build --preset linux-debug`.
@@ -76,23 +76,23 @@ Debug build: `cmake --preset linux-debug && cmake --build --preset linux-debug`.
 ## 4. Run
 
 ```sh
-./Build/bin-linux-release/Release/Phisiks                    # the editor
-./Build/bin-linux-release/Release/PhisiksSamples --scene FieldLab
+./Build/bin-linux-release/Release/Ogen                    # the editor
+./Build/bin-linux-release/Release/OgenSamples --scene FieldLab
 ./Build/bin-linux-release/Release/glprobe                    # what the driver offers
 ```
 
-Run from the repository root: executables find `assets/` next to themselves first, then in the working directory. On GPUs without OpenGL 4.6, add `--gl41`. Logs go to `Build/runs/latest/engine.log`, or `~/.local/share/phisiks/runs/latest` if the working directory is not writable.
+Run from the repository root: executables find `assets/` next to themselves first, then in the working directory. On GPUs without OpenGL 4.6, add `--gl41`. Logs go to `Build/runs/latest/engine.log`, or `~/.local/share/ogen/runs/latest` if the working directory is not writable.
 
 ## 5. Install and package
 
 ```sh
-cmake --preset linux-release -DPHISIKS_BUNDLED_GLFW=ON     # static GLFW: no libglfw needed on the target
+cmake --preset linux-release -DOGEN_BUNDLED_GLFW=ON     # static GLFW: no libglfw needed on the target
 cmake --build --preset linux-release
-cmake --install Build/linux-release --prefix /opt/phisiks   # the release layout
-cpack --config Build/linux-release/CPackConfig.cmake       # dist/Phisiks-1.1.0-linux-x86_64.tar.gz
+cmake --install Build/linux-release --prefix /opt/ogen   # the release layout
+cpack --config Build/linux-release/CPackConfig.cmake       # dist/OGEN-1.1.0-linux-x86_64.tar.gz
 ```
 
-The archive is one folder with the programs, `libPhisiksCad.so` and the Open CASCADE libraries, `assets/`, `shaders/`, `THIRD_PARTY_LICENSES/`, the documents and `BUILD_INFO.txt` (commit, CI run, compiler, CMake version). Executables use `$ORIGIN` as their run path. The published Linux archive is the one built by the `release` workflow; see "Release packages" in the README.
+The archive is one folder with the programs, `libOgenCad.so` and the Open CASCADE libraries, `assets/`, `shaders/`, `THIRD_PARTY_LICENSES/`, the documents and `BUILD_INFO.txt` (commit, CI run, compiler, CMake version). Executables use `$ORIGIN` as their run path. The published Linux archive is the one built by the `release` workflow; see "Release packages" in the README.
 
 Runtime dependencies on the target are those of any OpenGL application:
 - the system C/C++ runtime (glibc 2.35+, libstdc++);

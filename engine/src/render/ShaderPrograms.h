@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::Render::Shaders {
+namespace Ogen::Render::Shaders {
     // Embedded engine/shaders/*.glsl by file name (nullptr if unknown). A hot-reload override
     // (SetOverride) takes precedence over the embedded copy.
     const std::string* Find(const std::string& fileName);

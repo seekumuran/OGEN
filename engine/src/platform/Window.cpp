@@ -1,7 +1,7 @@
-#include "Phisiks/Platform/Window.h"
-#include "Phisiks/Core/Events.h"
-#include "Phisiks/Core/InputState.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Platform/Window.h"
+#include "Ogen/Core/Events.h"
+#include "Ogen/Core/InputState.h"
+#include "Ogen/Core/Log.h"
 
 #include <GLFW/glfw3.h>
 #if defined(_WIN32)
@@ -13,7 +13,7 @@
 #include <array>
 #include <cmath>
 
-namespace Phisiks::Platform {
+namespace Ogen::Platform {
     namespace {
         struct State {
             GLFWwindow* window = nullptr;

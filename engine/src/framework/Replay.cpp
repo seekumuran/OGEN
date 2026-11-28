@@ -1,12 +1,12 @@
-#include "Phisiks/Framework/Replay.h"
-#include "Phisiks/Framework/CameraController.h"
-#include "Phisiks/Framework/Input.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Framework/Replay.h"
+#include "Ogen/Framework/CameraController.h"
+#include "Ogen/Framework/Input.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <algorithm>
 
-namespace Phisiks {
+namespace Ogen {
     void Replay::SetCapacity(size_t snapshots) {
         m_capacity = std::max<size_t>(snapshots, 2);
         while (m_snapshots.size() > m_capacity) m_snapshots.pop_front();

@@ -1,4 +1,4 @@
-// assetgen: generates the Phisiks sample assets procedurally (deterministic, no inputs).
+// assetgen: generates the OGEN sample assets procedurally (deterministic, no inputs).
 // Everything it writes is original and released under CC0 (see assets/LICENSE.md).
 //
 //   assetgen [output-dir=assets]
@@ -349,7 +349,7 @@ namespace {
         const int vPng = view(png.data(), png.size());
         while (bin.bytes.size() % 4) bin.bytes.push_back(0);
 
-        std::string json = "{\"asset\":{\"version\":\"2.0\",\"generator\":\"Phisiks assetgen (CC0)\"},\"scene\":0,\"scenes\":[{\"nodes\":[0]}],";
+        std::string json = "{\"asset\":{\"version\":\"2.0\",\"generator\":\"OGEN assetgen (CC0)\"},\"scene\":0,\"scenes\":[{\"nodes\":[0]}],";
         json += "\"nodes\":[{\"name\":\"Walker\",\"children\":[1,5]},";
         json += "{\"name\":\"Bone0\",\"children\":[2]},{\"name\":\"Bone1\",\"translation\":[0,0.5,0],\"children\":[3]},";
         json += "{\"name\":\"Bone2\",\"translation\":[0,0.5,0],\"children\":[4]},{\"name\":\"Bone3\",\"translation\":[0,0.5,0]},";

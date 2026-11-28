@@ -16,7 +16,7 @@
 // 4.1 tier: CPU culling, one instanced draw per command (u_baseInstance), storage read through
 // texture buffers, no Hi-Z; particles / XPBD / fields come from the CPU compute backend.
 #include "render/RendererInternal.h"
-#include "Phisiks/Core/Profiler.h"
+#include "Ogen/Core/Profiler.h"
 #include "render/RenderMath.h"
 #include "render/ShaderCache.h"
 #include "render/ShaderPrograms.h"
@@ -24,11 +24,11 @@
 #include "render/gl/GLObjects.h"
 #include "render/gl/RingBuffer.h"
 #include "compute/AdvancedWorld.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Time.h"
-#include "Phisiks/Platform/Window.h"
-#include "Phisiks/Render/Upscaler.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Time.h"
+#include "Ogen/Platform/Window.h"
+#include "Ogen/Render/Upscaler.h"
 
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -46,9 +46,9 @@
 #include <unordered_map>
 #include <unordered_set>
 
-namespace Phisiks::Compute::Internal { void ReleaseBackends(); }
+namespace Ogen::Compute::Internal { void ReleaseBackends(); }
 
-namespace Phisiks::Render {
+namespace Ogen::Render {
     namespace {
         constexpr int MAX_SPOT_SHADOWS = 4;
         constexpr int MAX_POINT_SHADOWS = 4;
@@ -818,6 +818,9 @@ namespace Phisiks::Render {
                 ++overridden;
                 std::string text;
                 if (!ReadText(entry.path(), text)) continue;
+                // the embedded sources have LF line ends (tools/embed_shaders.cmake); a CRLF checkout
+                // (Windows, .gitattributes text=auto) of an unchanged file is not an edit
+                text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
                 const std::string* current = Shaders::Find(name);
                 if (current && *current == text) continue;
                 Shaders::SetOverride(name, text);

@@ -1,32 +1,32 @@
 # Layering and brand check (cmake -P, strict: any violation fails the build).
 #
-# 1. Public engine headers (engine/include) include only the public API ("Phisiks/..."), glm,
+# 1. Public engine headers (engine/include) include only the public API ("Ogen/..."), glm,
 #    EnTT and the C++ standard library.
 # 2. Apps (apps/) and the runtime test harness (tests/runtime) follow the same rule, plus their own
 #    local headers ("Name.h").
 # 3. Unit tests (tests/unit) may use engine-private headers (white-box), but no backend library
 #    headers (OpenGL loader, GLFW, PhysX).
-# 4. No project text file references the names of the code base Phisiks was originally derived
+# 4. No project text file references the names of the code base OGEN was originally derived
 #    from. The patterns are written as character classes so this file does not match itself.
 
 set(violations 0)
 
-function(phisiks_report rel line)
+function(ogen_report rel line)
     message(STATUS "layering: ${rel}: ${line}")
 endfunction()
 
 # Include rules -----------------------------------------------------------------------------------
-function(phisiks_check_includes dirs allow_local out_count)
+function(ogen_check_includes dirs allow_local out_count)
     set(count 0)
     foreach(dir ${dirs})
-        file(GLOB_RECURSE files "${PHISIKS_ROOT}/${dir}/*.h" "${PHISIKS_ROOT}/${dir}/*.hpp" "${PHISIKS_ROOT}/${dir}/*.cpp")
+        file(GLOB_RECURSE files "${OGEN_ROOT}/${dir}/*.h" "${OGEN_ROOT}/${dir}/*.hpp" "${OGEN_ROOT}/${dir}/*.cpp")
         foreach(f ${files})
-            file(RELATIVE_PATH rel "${PHISIKS_ROOT}" "${f}")
+            file(RELATIVE_PATH rel "${OGEN_ROOT}" "${f}")
             file(STRINGS "${f}" lines REGEX "^[ \t]*#[ \t]*include")
             foreach(line ${lines})
                 string(STRIP "${line}" line)
                 set(ok FALSE)
-                if(line MATCHES "#[ \t]*include[ \t]*\"Phisiks/")
+                if(line MATCHES "#[ \t]*include[ \t]*\"Ogen/")
                     set(ok TRUE)                                   # public API
                 elseif(allow_local AND line MATCHES "#[ \t]*include[ \t]*\"[A-Za-z0-9_]+\\.h\"")
                     set(ok TRUE)                                   # the app's own header
@@ -42,7 +42,7 @@ function(phisiks_check_includes dirs allow_local out_count)
                     set(ok TRUE)                                   # C++ standard library
                 endif()
                 if(NOT ok)
-                    phisiks_report("${rel}" "${line}")
+                    ogen_report("${rel}" "${line}")
                     math(EXPR count "${count} + 1")
                 endif()
             endforeach()
@@ -51,16 +51,16 @@ function(phisiks_check_includes dirs allow_local out_count)
     set(${out_count} ${count} PARENT_SCOPE)
 endfunction()
 
-phisiks_check_includes("engine/include" FALSE public_violations)
-phisiks_check_includes("apps;examples;tests/runtime" TRUE app_violations)
+ogen_check_includes("engine/include" FALSE public_violations)
+ogen_check_includes("apps;examples;tests/runtime" TRUE app_violations)
 
 set(unit_violations 0)
-file(GLOB unit_files "${PHISIKS_ROOT}/tests/unit/*.cpp" "${PHISIKS_ROOT}/tests/unit/*.h")
+file(GLOB unit_files "${OGEN_ROOT}/tests/unit/*.cpp" "${OGEN_ROOT}/tests/unit/*.h")
 foreach(f ${unit_files})
-    file(RELATIVE_PATH rel "${PHISIKS_ROOT}" "${f}")
+    file(RELATIVE_PATH rel "${OGEN_ROOT}" "${f}")
     file(STRINGS "${f}" lines REGEX "#[ \t]*include[ \t]*[<\"](glad/|GLFW/|Px|physx/|PxPhysics)")
     foreach(line ${lines})
-        phisiks_report("${rel}" "${line}")
+        ogen_report("${rel}" "${line}")
         math(EXPR unit_violations "${unit_violations} + 1")
     endforeach()
 endforeach()
@@ -71,22 +71,22 @@ set(brand_violations 0)
 set(brand_files)
 foreach(dir engine apps tests tools assets docs examples projects)
     file(GLOB_RECURSE found
-        "${PHISIKS_ROOT}/${dir}/*.h" "${PHISIKS_ROOT}/${dir}/*.hpp" "${PHISIKS_ROOT}/${dir}/*.cpp" "${PHISIKS_ROOT}/${dir}/*.c"
-        "${PHISIKS_ROOT}/${dir}/*.glsl" "${PHISIKS_ROOT}/${dir}/*.cmake" "${PHISIKS_ROOT}/${dir}/*.txt"
-        "${PHISIKS_ROOT}/${dir}/*.md" "${PHISIKS_ROOT}/${dir}/*.json" "${PHISIKS_ROOT}/${dir}/*.obj")
+        "${OGEN_ROOT}/${dir}/*.h" "${OGEN_ROOT}/${dir}/*.hpp" "${OGEN_ROOT}/${dir}/*.cpp" "${OGEN_ROOT}/${dir}/*.c"
+        "${OGEN_ROOT}/${dir}/*.glsl" "${OGEN_ROOT}/${dir}/*.cmake" "${OGEN_ROOT}/${dir}/*.txt"
+        "${OGEN_ROOT}/${dir}/*.md" "${OGEN_ROOT}/${dir}/*.json" "${OGEN_ROOT}/${dir}/*.obj")
     list(APPEND brand_files ${found})
 endforeach()
 foreach(name CMakeLists.txt CMakePresets.json README.md LICENSE THIRD_PARTY_NOTICES.md .gitignore)
-    if(EXISTS "${PHISIKS_ROOT}/${name}")
-        list(APPEND brand_files "${PHISIKS_ROOT}/${name}")
+    if(EXISTS "${OGEN_ROOT}/${name}")
+        list(APPEND brand_files "${OGEN_ROOT}/${name}")
     endif()
 endforeach()
 foreach(f ${brand_files})
-    file(RELATIVE_PATH rel "${PHISIKS_ROOT}" "${f}")
+    file(RELATIVE_PATH rel "${OGEN_ROOT}" "${f}")
     file(STRINGS "${f}" lines REGEX "${BRAND_REGEX}")
     foreach(line ${lines})
         string(STRIP "${line}" line)
-        phisiks_report("${rel}" "${line}")
+        ogen_report("${rel}" "${line}")
         math(EXPR brand_violations "${brand_violations} + 1")
     endforeach()
 endforeach()

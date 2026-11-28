@@ -1,16 +1,16 @@
 // The editor's empty document: a ground grid with a collider, a sun and an orbit camera.
 #include "Editor.h"
 
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/gtc/quaternion.hpp>
 
 #include <memory>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Editor {
     namespace {

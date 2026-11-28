@@ -5,7 +5,7 @@
 
 namespace physx { class PxFoundation; class PxPhysics; }
 
-namespace Phisiks::Physics::Core {
+namespace Ogen::Physics::Core {
     // Creates the foundation/physics on first use; reference counted.
     bool Acquire();
     void Release();

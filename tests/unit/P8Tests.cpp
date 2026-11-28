@@ -2,13 +2,13 @@
 // replay scrubbing, CPU particles (emitter, two-way coupling) without a renderer.
 #include "TestFramework.h"
 
-#include "Phisiks/Compute/Compute.h"
-#include "Phisiks/Framework/Replay.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Upscaler.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Scene/SceneSerializer.h"
+#include "Ogen/Compute/Compute.h"
+#include "Ogen/Framework/Replay.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Upscaler.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Scene/SceneSerializer.h"
 #include "compute/AdvancedWorld.h"
 #include "compute/ThreadPool.h"
 #include "render/ShaderPreprocessor.h"
@@ -18,7 +18,7 @@
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace {
     std::vector<uint8_t> Image(int w, int h, auto f) {
@@ -139,7 +139,7 @@ TEST_CASE("GL 4.1 tier: layout(binding) rewritten and recorded") {
                             "layout(binding = 7) uniform sampler2D u_font;\nlayout(binding = 12) uniform usamplerBuffer u_remap;\nvoid main() {}\n";
     Render::ShaderPreprocessor::ResourceBindings bindings;
     const std::string out = Render::ShaderPreprocessor::RewriteForGL41(src, bindings);
-    CHECK(out.rfind("#version 410 core\n#define PHISIKS_GL41 1", 0) == 0);
+    CHECK(out.rfind("#version 410 core\n#define OGEN_GL41 1", 0) == 0);
     CHECK(out.find("binding") == std::string::npos);
     CHECK(out.find("layout(std140) uniform FrameData") != std::string::npos);
     CHECK(out.find("uniform sampler2D u_font;") != std::string::npos);

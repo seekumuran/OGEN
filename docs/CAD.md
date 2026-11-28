@@ -1,6 +1,6 @@
-# CAD modelling in PHISIKS
+# CAD modelling in OGEN
 
-PHISIKS has a parametric part modeller: constrained 2D sketches, a feature history (extrude,
+OGEN has a parametric part modeller: constrained 2D sketches, a feature history (extrude,
 revolve, primitives, fillet, chamfer, booleans, patterns, mirror, import) driven by named parameters,
 on an exact boundary-representation (B-rep) geometry kernel, Open CASCADE Technology. A part is a
 scene entity, so it is saved with the scene, undone and redone with the editor's history, kept
@@ -11,19 +11,19 @@ It is a credible modelling workspace for engineering visualisation and simulatio
 
 | Layer | Where | Depends on |
 |---|---|---|
-| Sketch geometry, constraints, solver | `engine/include/Phisiks/Cad/Sketch.h` | glm |
-| Expressions, parameters | `Phisiks/Cad/Expression.h` | - |
-| Parametric document: features, history, regeneration, `.phcad` JSON | `Phisiks/Cad/Document.h` | the kernel interface |
-| Geometry kernel interface (PHISIKS-owned) | `Phisiks/Cad/Kernel.h` | - |
+| Sketch geometry, constraints, solver | `engine/include/Ogen/Cad/Sketch.h` | glm |
+| Expressions, parameters | `Ogen/Cad/Expression.h` | - |
+| Parametric document: features, history, regeneration, `.ogcad` JSON | `Ogen/Cad/Document.h` | the kernel interface |
+| Geometry kernel interface (OGEN-owned) | `Ogen/Cad/Kernel.h` | - |
 | Kernel implementation | `engine/src/cad/KernelOcct.cpp` | Open CASCADE 7.9.3 (private) |
-| Library | `PhisiksCad` (shared), SDK target `Phisiks::Cad` | |
-| Scene component | `cadModel` (`CadModel` in `Phisiks/Scene/Components.h`) | PhisiksCore |
-| Editor workspace | `apps/editor/src/EditorCad.cpp` | PhisiksEditor |
-| Agent interface | `cad.*` methods (`docs/PAI.md`) | PhisiksPAI |
+| Library | `OgenCad` (shared), SDK target `Ogen::Cad` | |
+| Scene component | `cadModel` (`CadModel` in `Ogen/Scene/Components.h`) | OgenCore |
+| Editor workspace | `apps/editor/src/EditorCad.cpp` | OgenEditor |
+| Agent interface | `cad.*` methods (`docs/PAI.md`) | OgenPAI |
 
 ## 1. Geometry kernel decision
 
-**Choice: Open CASCADE Technology 7.9.3, behind a PHISIKS-owned interface.**
+**Choice: Open CASCADE Technology 7.9.3, behind an OGEN-owned interface.**
 
 The engine's existing geometry (triangle meshes for rendering and physics) cannot represent exact
 curved surfaces, make robust booleans of solids, round edges or read STEP / IGES. A B-rep kernel is
@@ -36,7 +36,7 @@ required for genuine CAD. Options considered:
 | Commercial kernels (Parasolid, ACIS, ...) | Not redistributable in an open project. |
 | Other open kernels (e.g. libfive / SDF, CGAL Nef polyhedra) | Implicit or polyhedral only; no standard B-rep exchange. |
 
-**Licence and redistribution.** OCCT is linked only by `PhisiksCad`, a shared library; OCCT itself is
+**Licence and redistribution.** OCCT is linked only by `OgenCad`, a shared library; OCCT itself is
 built as shared libraries and shipped unmodified next to it, with its licence texts
 (`THIRD_PARTY_LICENSES/OpenCASCADE/`). Users can replace those libraries, as the LGPL requires. See
 `THIRD_PARTY_NOTICES.md`.
@@ -49,12 +49,12 @@ jemalloc, and their data-exchange toolkits pull in the visualisation stack. CI b
 subset on each platform and caches it.
 
 **Isolation.** Nothing outside `KernelOcct.cpp` includes an OCCT header. Other code sees
-`Phisiks::Cad::Shape` (an opaque, reference-counted, immutable handle) and the functions of
-`Kernel.h`. Built with `-DPHISIKS_CAD_KERNEL=None`, PHISIKS has no OCCT at all: sketches and documents
+`Ogen::Cad::Shape` (an opaque, reference-counted, immutable handle) and the functions of
+`Kernel.h`. Built with `-DOGEN_CAD_KERNEL=None`, OGEN has no OCCT at all: sketches and documents
 still work, and every solid operation reports "no geometry kernel".
 
 **Cost.** The OCCT subset adds about 40 MB of shared libraries to a package (measured sizes are in
-`RELEASE_NOTES.md`). It is loaded only by programs that link PhisiksCad (the editor, the runtime
+`RELEASE_NOTES.md`). It is loaded only by programs that link OgenCad (the editor, the runtime
 tests, SDK applications that use CAD); the engine core does not depend on it.
 
 ## 2. Sketches
@@ -143,11 +143,11 @@ written in millimetres and converted to the document unit.
   picks show the minimum distance (and the angle between two faces).
 - **Inspect**: volume, area, size, centroid, solid / face / edge / vertex counts, validity (the kernel's
   topology and geometry check).
-- **Export** writes `<project>/assets/exports/<part>.step | .igs | .stl | .brep | .phcad` and refreshes
+- **Export** writes `<project>/assets/exports/<part>.step | .igs | .stl | .brep | .ogcad` and refreshes
   the asset browser.
 - **Assets**: STEP / IGES files in the project (type `cad`) can be added to the scene or assigned to
   an entity: they become a part with an **Import** feature that keeps the exact geometry in the
-  document, so the scene reopens without the file (RELOAD FROM ASSET reads it again). `.phcad` files
+  document, so the scene reopens without the file (RELOAD FROM ASSET reads it again). `.ogcad` files
   (type `cad-document`) open as the parametric part they contain. STL imports are faceted shells, not
   editable parametric models.
 - **Undo / redo**: every CAD edit (a parameter, a feature field, a sketch edit, a whole point drag) is
@@ -156,9 +156,9 @@ written in millimetres and converted to the document unit.
 
 ### Walkthrough (captured from the editor)
 
-`PHISIKS_DEMO=cad PhisiksRuntimeTests --autotest --hidden --run-dir <dir>` replays this session
+`OGEN_DEMO=cad OgenRuntimeTests --autotest --hidden --run-dir <dir>` replays this session
 with injected mouse and keyboard input only, and checks the result (volume 17787.611 mm^3, exact).
-With `PHISIKS_WINDOW_SIZE=WxH` (and `PHISIKS_UI_SCALE`) it also checks that the sketch tool panel stays
+With `OGEN_WINDOW_SIZE=WxH` (and `OGEN_UI_SCALE`) it also checks that the sketch tool panel stays
 inside the viewport with every tool visible; verified at 1280x720, 1366x768, 1600x900 and 1920x1080
 (100 %), 1920x1080 (125 %), 1920x1080, 2560x1440, 1280x720 and 1366x768 (150 %). Screenshots at
 1600x900, 100 %:
@@ -170,12 +170,21 @@ inside the viewport with every tool visible; verified at 1280x720, 1366x768, 160
 | ![edited](images/cad_demo_04_dimensions_edited.png) | dimensions typed in the inspector: 60 x 25 mm, a 20 mm hole at (30, 12.5) |
 | ![extruded](images/cad_demo_05_extruded.png) | extruded 15 mm: one valid solid, 7 faces |
 
+### Reusable part definitions and instancing
+
+A part can embed its document or **link** a shared definition: `cadModel.source` names a `.ogcad`
+asset in the project (for example one valve used by 32 valve entities). The editor builds every
+distinct definition once and all entities using it draw the same mesh (`cad:<content hash>`);
+identical embedded documents are shared the same way. Editing the definition file updates every
+linked part. A linked part is read-only in the inspector (MAKE LOCAL COPY gives an entity its own
+editable document); the inspector shows how many entities share the build.
+
 ## 5. File format
 
-A part document (inside `cadModel.document` in scene files, or a `.phcad` file) is JSON:
+A part document (inside `cadModel.document` in scene files, or a `.ogcad` file) is JSON:
 
 ```json
-{ "format": "phisiks-cad", "version": 1, "unit": "mm",
+{ "format": "ogen-cad", "version": 1, "unit": "mm",
   "parameters": [ { "name": "width", "expression": "40" } ],
   "features": [
     { "id": 1, "type": "sketch", "name": "Profile", "plane": "XY", "values": { "offset": "0" },

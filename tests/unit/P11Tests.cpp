@@ -6,7 +6,7 @@
 #include "01_robotics_6dof_arm/ArmKinematics.h"
 #include "02_vfx_pool_fluid/PoolSim.h"
 #include "03_science_black_hole/DiskSim.h"
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/Render/Renderer.h"
 
 #include <cmath>
 
@@ -94,8 +94,8 @@ TEST_CASE("Disk: Euler gains energy, Verlet and RK4 hold circular orbits") {
 }
 
 TEST_CASE("Render: materials are opaque unless opacity is set") {
-    Phisiks::Render::MaterialDesc m;
+    Ogen::Render::MaterialDesc m;
     CHECK(m.opacity == 1.0f);
-    Phisiks::Render::PostPass p;
+    Ogen::Render::PostPass p;
     CHECK(p.enabled && p.order == 0 && p.textures[0].empty());
 }

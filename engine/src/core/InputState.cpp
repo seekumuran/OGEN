@@ -1,6 +1,6 @@
-#include "Phisiks/Core/InputState.h"
+#include "Ogen/Core/InputState.h"
 
-namespace Phisiks {
+namespace Ogen {
 
     void InputState::OnKey(int key, bool down) {
         if (!ValidKey(key)) return;

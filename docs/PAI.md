@@ -1,24 +1,24 @@
-# PAI: the PHISIKS Agent Interface
+# PAI: the OGEN Agent Interface
 
 PAI lets an external program (an AI agent's tool layer, a script, a test harness) inspect and edit the
-scene open in the PHISIKS editor, and run its simulation, through a small documented protocol.
+scene open in the OGEN editor, and run its simulation, through a small documented protocol.
 
-**PHISIKS contains no AI and needs no network or cloud service.** The client is a separate process
+**OGEN contains no AI and needs no network or cloud service.** The client is a separate process
 that the user starts. PAI is off unless the editor is started with `--pai`.
 
 | | |
 |---|---|
 | Protocol | JSON-RPC 2.0, one message per line (UTF-8, newline-delimited) |
-| Protocol id / version | `phisiks-pai` / `1.0` (returned by `initialize`) |
+| Protocol id / version | `ogen-pai` / `1.0` (returned by `initialize`) |
 | Transport | the editor process's standard input and output. There is no network listener. |
-| Library | `PhisiksPAI` (`apps/pai/src`), linked into the `Phisiks` editor; SDK target `Phisiks::PAI` |
+| Library | `OgenPAI` (`apps/pai/src`), linked into the `Ogen` editor; SDK target `Ogen::PAI` |
 | Example client | `examples/pai_client/pai_client.py` (standard-library Python) |
 | Tests | ctest `PaiProtocol` (`pai_client.py --check`), also run in Linux CI on llvmpipe |
 
 ## 1. Architecture
 
 ```
- agent / tool process                       Phisiks editor process
+ agent / tool process                       OGEN editor process
  ───────────────────                        ──────────────────────────────────────────────
   spawns the editor  ── stdin (requests) ──▶ reader thread ─▶ bounded queue (64)
                                                                   │
@@ -49,7 +49,7 @@ that the user starts. PAI is off unless the editor is started with `--pai`.
 ## 2. Starting a session
 
 ```
-Phisiks --pai [--pai-write] [--pai-simulate] [--hidden] [--open scene.json] [--project dir]
+Ogen --pai [--pai-write] [--pai-simulate] [--hidden] [--open scene.json] [--project dir]
 ```
 
 PAI needs the editor, so `--pai` cannot be combined with `--no-ui` or `--headless`; use `--hidden`
@@ -152,11 +152,11 @@ the authoritative manifest.
 
 ## 6. Examples
 
-These exchanges were recorded from the editor (`Phisiks --pai --pai-write --pai-simulate --hidden`).
+These exchanges were recorded from the editor (`OGEN --pai --pai-write --pai-simulate --hidden`).
 
 ```jsonc
 --> {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"client":"my-agent"}}
-<-- {"id":1,"jsonrpc":"2.0","result":{"engine":"PHISIKS","engineVersion":"1.1.0","limits":{"maxListed":5000,"maxPerFrame":32,"maxQueued":64,"maxRequestBytes":262144,"maxStepFrames":3600},"methods":["assets.assign", … ,"sim.stop"],"permissions":{"read":true,"simulate":true,"write":true},"protocol":"phisiks-pai","protocolVersion":"1.0","transport":"stdio, newline-delimited JSON-RPC 2.0"}}
+<-- {"id":1,"jsonrpc":"2.0","result":{"engine":"OGEN","engineVersion":"1.1.0","limits":{"maxListed":5000,"maxPerFrame":32,"maxQueued":64,"maxRequestBytes":262144,"maxStepFrames":3600},"methods":["assets.assign", … ,"sim.stop"],"permissions":{"read":true,"simulate":true,"write":true},"protocol":"ogen-pai","protocolVersion":"1.0","transport":"stdio, newline-delimited JSON-RPC 2.0"}}
 
 --> {"jsonrpc":"2.0","id":2,"method":"scene.list","params":{"limit":2}}
 <-- {"id":2,"jsonrpc":"2.0","result":{"entities":[{"children":0,"components":["light"],"id":"2e398a2ccee928ab","name":"Sun","parent":null},{"children":0,"components":["camera"],"id":"534ac64e6b0ebc23","name":"MainCamera","parent":null}],"offset":0,"total":4}}
@@ -193,7 +193,7 @@ Python:
 
 ```python
 from pai_client import PaiClient
-with PaiClient("Build/bin/Release/Phisiks.exe", write=True, simulate=True) as pai:
+with PaiClient("Build/bin/Release/Ogen.exe", write=True, simulate=True) as pai:
     box = pai.call("scene.create", name="Box", position=[0, 4, 0],
                    components={"meshRenderer": {"mesh": "Cube"}, "collider": {"shape": "Box"}, "rigidbody": {"mass": 2}})
     pai.call("sim.step", frames=60)
@@ -234,7 +234,7 @@ Limitations (what PAI does **not** protect against):
   privilege boundary beyond the editor itself, and it is not a sandbox for untrusted agents.
 - A client can keep the editor busy within the limits above (for example, repeated `sim.step`, or
   CAD documents with many expensive features: each `cad.*` edit regenerates the part on the main
-  thread). CAD documents are parsed by PHISIKS's validating reader; an `import` feature's embedded
+  thread). CAD documents are parsed by OGEN's validating reader; an `import` feature's embedded
   BREP text is parsed by Open CASCADE.
 - There is no authentication, because the only peer is the process that owns the pipes.
 - Other processes running as the same user can, as always, read the scene file or inspect the

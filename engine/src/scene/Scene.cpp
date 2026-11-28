@@ -1,8 +1,8 @@
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Time.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Physics/Fields.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Time.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Physics/Fields.h"
 #include "scene/SceneInternal.h"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -15,7 +15,7 @@
 #include <mutex>
 #include <random>
 
-namespace Phisiks {
+namespace Ogen {
     using namespace SceneInternal;
 
     // ====================================================================== backends
@@ -106,14 +106,14 @@ namespace Phisiks {
 
     const std::string& Entity::GetName() const {
         static const std::string empty;
-        return Valid() ? Get<Phisiks::Name>().value : empty;
+        return Valid() ? Get<Ogen::Name>().value : empty;
     }
 
     uint64_t Entity::GetGuid() const {
         const EntityGuid* g = Valid() ? m_scene->m_registry.try_get<EntityGuid>(m_handle) : nullptr;
         return g ? g->value : 0;
     }
-    void Entity::SetName(const std::string& name) { if (Valid()) Get<Phisiks::Name>().value = name; }
+    void Entity::SetName(const std::string& name) { if (Valid()) Get<Ogen::Name>().value = name; }
 
     Entity Entity::GetParent() const {
         if (!Valid()) return {};
@@ -230,7 +230,7 @@ namespace Phisiks {
 
     Entity Scene::CreateEntity(const std::string& name) {
         const entt::entity handle = m_registry.create();
-        m_registry.emplace<Phisiks::Name>(handle, Phisiks::Name{ name });
+        m_registry.emplace<Ogen::Name>(handle, Ogen::Name{ name });
         m_registry.emplace<Transform>(handle);
         m_registry.emplace<Hierarchy>(handle);
         m_registry.emplace<EntityGuid>(handle, EntityGuid{ NewGuid() });
@@ -311,7 +311,7 @@ namespace Phisiks {
 
     void Scene::Clear() {
         std::vector<entt::entity> all;
-        for (entt::entity entity : m_registry.view<Phisiks::Name>()) all.push_back(entity);
+        for (entt::entity entity : m_registry.view<Ogen::Name>()) all.push_back(entity);
         for (entt::entity entity : all) if (m_registry.valid(entity)) m_registry.destroy(entity);
         m_destroyQueue.clear();
         m_physicsDirty.clear();
@@ -322,7 +322,7 @@ namespace Phisiks {
     }
 
     Entity Scene::FindByName(const std::string& name) const {
-        for (auto [entity, n] : m_registry.view<const Phisiks::Name>().each()) {
+        for (auto [entity, n] : m_registry.view<const Ogen::Name>().each()) {
             const Entity candidate(const_cast<Scene*>(this), entity);
             if (n.value == name && !IsPendingDestroy(candidate)) return candidate;
         }
@@ -339,7 +339,7 @@ namespace Phisiks {
         return userData == 0 ? Entity() : FromId(static_cast<uint32_t>(userData - 1));
     }
 
-    size_t Scene::EntityCount() const { return m_registry.view<const Phisiks::Name>().size(); }
+    size_t Scene::EntityCount() const { return m_registry.view<const Ogen::Name>().size(); }
 
     // ---------------------------------------------------------------------- physics systems
     void Scene::SyncPhysicsBodies() {
@@ -510,8 +510,7 @@ namespace Phisiks {
                 MeshRenderer cadRenderer;
                 if (const CadModel* cad = m_registry.try_get<CadModel>(handle)) {
                     cadRenderer = authored;
-                    const EntityGuid* guid = m_registry.try_get<EntityGuid>(handle);
-                    cadRenderer.mesh = CadModel::MeshName(guid ? guid->value : 0);
+                    cadRenderer.mesh = cad->meshName;
                     if (!cad->meshReady) cadRenderer.visible = false;
                     source = &cadRenderer;
                     if (!cad->meshReady && !m_registry.all_of<MeshRuntime>(handle)) continue;   // nothing to draw yet
@@ -596,7 +595,7 @@ namespace Phisiks {
                 if (source.voice) audio->Stop(source.voice);
                 source.voice = source.spatial ? audio->PlaySpatial(source.clip, source.volume, source.loop, position, source.minDistance, source.maxDistance, source.dopplerFactor)
                                               : audio->Play(source.clip, source.volume, source.loop);
-                if (!source.voice) Log::Warning() << "AudioSource on '" << m_registry.get<Phisiks::Name>(handle).value << "': could not play '" << source.clip << "'";
+                if (!source.voice) Log::Warning() << "AudioSource on '" << m_registry.get<Ogen::Name>(handle).value << "': could not play '" << source.clip << "'";
             }
             if (source.spatial && source.voice) audio->SetVoicePosition(source.voice, position, velocity);
             source.playRequested = source.stopRequested = false;
@@ -604,9 +603,9 @@ namespace Phisiks {
         }
     }
 
-    std::string CadModel::MeshName(uint64_t guid) {
+    std::string CadModel::MeshNameFor(uint64_t hash) {
         char text[24];
-        std::snprintf(text, sizeof(text), "cad:%016llx", static_cast<unsigned long long>(guid));
+        std::snprintf(text, sizeof(text), "cad:%016llx", static_cast<unsigned long long>(hash));
         return text;
     }
 }

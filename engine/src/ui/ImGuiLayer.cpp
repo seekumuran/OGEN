@@ -1,7 +1,7 @@
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Platform/Window.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Platform/Window.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -14,7 +14,7 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 
-namespace Phisiks::UI {
+namespace Ogen::UI {
     namespace {
         bool g_active = false;
         bool g_inFrame = false;
@@ -25,9 +25,9 @@ namespace Phisiks::UI {
 
         // UI scale: the monitor's content scale (Windows / Linux report window sizes in pixels; macOS
         // in points, where the backend already renders at the framebuffer scale), overridable with
-        // PHISIKS_UI_SCALE (e.g. 1.25).
+        // OGEN_UI_SCALE (e.g. 1.25).
         float ContentScale(GLFWwindow* window) {
-            if (const char* env = std::getenv("PHISIKS_UI_SCALE")) {
+            if (const char* env = (std::getenv("OGEN_UI_SCALE") ? std::getenv("OGEN_UI_SCALE") : std::getenv("PHISIKS_UI_SCALE"))) {
                 const float s = float(std::atof(env));
                 if (s >= 0.5f && s <= 4.0f) return s;
             }

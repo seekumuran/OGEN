@@ -1,8 +1,8 @@
 // Heightmap terrain, splatmap, foliage scatter and their scene system.
-#include "Phisiks/World/Terrain.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/World/Terrain.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Scene/Scene.h"
 #include "scene/SceneInternal.h"
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -15,7 +15,7 @@
 #include <memory>
 #include <unordered_map>
 
-namespace Phisiks::World {
+namespace Ogen::World {
     namespace {
         uint32_t Hash(uint32_t x) {
             x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;

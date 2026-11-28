@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::Render::ShaderCacheFormat {
+namespace Ogen::Render::ShaderCacheFormat {
     constexpr uint32_t MAGIC = 0x43534850u;   // "PHSC" little-endian
     constexpr uint32_t VERSION = 1;
     constexpr size_t HEADER_SIZE = 40;

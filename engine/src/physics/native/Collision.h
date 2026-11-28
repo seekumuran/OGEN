@@ -16,7 +16,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace Phisiks::Physics::Native {
+namespace Ogen::Physics::Native {
 
     struct Convex {
         enum class Kind : uint8_t { Point, Segment, Box, Points, Triangle } kind = Kind::Point;

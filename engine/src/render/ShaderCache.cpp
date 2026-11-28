@@ -1,12 +1,12 @@
 #include "render/ShaderCache.h"
 #include "render/ShaderCacheFormat.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Core/Log.h"
 #include "platform/Paths.h"
 
 #include <cstdlib>
 #include <system_error>
 
-namespace Phisiks::Render {
+namespace Ogen::Render {
     namespace fs = std::filesystem;
     namespace Format = ShaderCacheFormat;
 
@@ -17,9 +17,9 @@ namespace Phisiks::Render {
         }
 
         fs::path DefaultDirectory() {
-            if (const char* custom = std::getenv("PHISIKS_SHADER_CACHE_DIR"); custom && *custom) return fs::path(custom);
+            if (const char* custom = (std::getenv("OGEN_SHADER_CACHE_DIR") ? std::getenv("OGEN_SHADER_CACHE_DIR") : std::getenv("PHISIKS_SHADER_CACHE_DIR")); custom && *custom) return fs::path(custom);
             if (const fs::path user = Platform::Paths::UserCacheDirectory(); !user.empty()) return user / "ShaderCache";
-            return fs::path(".phisiks_cache") / "shaders";
+            return fs::path(".ogen_cache") / "shaders";
         }
 
         fs::path JournalPath(const fs::path& directory) { return directory / "compile.journal"; }
@@ -70,7 +70,7 @@ namespace Phisiks::Render {
     GLuint ShaderCache::GetProgram(const std::string& name, std::vector<GL::StageSource> stages) {
         ++m_stats.programs;
         if (name == m_safeModeProgram) {
-            for (GL::StageSource& stage : stages) stage.source = InsertAfterVersion(stage.source, "#pragma optimize(off)\n#define PHISIKS_SAFE_MODE 1\n");
+            for (GL::StageSource& stage : stages) stage.source = InsertAfterVersion(stage.source, "#pragma optimize(off)\n#define OGEN_SAFE_MODE 1\n");
         }
 
         std::vector<std::string> sources;

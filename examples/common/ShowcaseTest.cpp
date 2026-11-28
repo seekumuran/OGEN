@@ -1,14 +1,14 @@
 #include "ShowcaseTest.h"
 #include "Showcase.h"
 
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Profiler.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Platform/System.h"
-#include "Phisiks/Platform/Window.h"
-#include "Phisiks/Render/RenderStats.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Profiler.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Platform/System.h"
+#include "Ogen/Platform/Window.h"
+#include "Ogen/Render/RenderStats.h"
 
 #include <algorithm>
 #include <cmath>
@@ -17,7 +17,7 @@
 #include <fstream>
 #include <numeric>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Showcase {
     namespace {
@@ -256,7 +256,7 @@ namespace Showcase {
         int passed = 0;
         for (const Check& c : m_checks) passed += c.passed ? 1 : 0;
         const Render::RendererInfo info = Render::GetRendererInfo();
-        f << "Phisiks showcase autotest: " << m_options.demo << "\n";
+        f << "OGEN showcase autotest: " << m_options.demo << "\n";
         f << "Platform: " << Platform::OperatingSystem() << ", " << Platform::HardwareThreads() << " threads, "
           << (Platform::SystemMemoryBytes() >> 20) << " MB RAM, GL " << info.contextVersion << (info.compatTier ? " (4.1 tier)" : " (4.6 tier)") << ", " << info.renderer
           << ", physics " << Physics::BackendName() << "\n";

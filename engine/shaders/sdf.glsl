@@ -1,4 +1,4 @@
-// Signed distance primitives and smooth CSG (mirrors Phisiks::Math::SDF, engine/include/Phisiks/Math/SDF.h).
+// Signed distance primitives and smooth CSG (mirrors Ogen::Math::SDF, engine/include/Ogen/Math/SDF.h).
 float SdSphere(vec3 p, float r) { return length(p) - r; }
 float SdBox(vec3 p, vec3 h) {
     vec3 q = abs(p) - h;
@@ -34,7 +34,7 @@ struct SdfPrimitive {
                             // torus: x ring, y tube; capsule: x half length (local Y), y radius; cylinder: x half height, y radius
     vec4 op;                // x operation (0 union, 1 subtraction, 2 intersection), y smoothness k
 };
-#ifdef PHISIKS_GL41
+#ifdef OGEN_GL41
 layout(binding = 13) uniform samplerBuffer u_sdfTexels;   // 4 texels per primitive
 SdfPrimitive LoadSdf(int i) {
     SdfPrimitive s;

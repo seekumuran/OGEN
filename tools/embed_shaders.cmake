@@ -1,5 +1,5 @@
 # Embeds every engine/shaders/*.glsl file as a C++ raw string literal.
-# Output: one `{ "file.glsl", R"PHISIKS_GLSL(...)PHISIKS_GLSL" ... },` entry per file, included by
+# Output: one `{ "file.glsl", R"OGEN_GLSL(...)OGEN_GLSL" ... },` entry per file, included by
 # engine/src/render/EmbeddedShaders.cpp. Long files are split into adjacent literals
 # (MSVC limits a single string literal to ~16 KB).
 #   cmake -DSHADER_DIR=<dir> -DOUTPUT=<file> -P embed_shaders.cmake
@@ -12,7 +12,7 @@ foreach(path ${shaders})
     get_filename_component(name "${path}" NAME)
     file(READ "${path}" text)
     string(REPLACE "\r" "" text "${text}")
-    string(FIND "${text}" ")PHISIKS_GLSL" bad)
+    string(FIND "${text}" ")OGEN_GLSL" bad)
     if(NOT bad EQUAL -1)
         message(FATAL_ERROR "${name} contains the raw-string delimiter")
     endif()
@@ -21,7 +21,7 @@ foreach(path ${shaders})
     set(offset 0)
     while(offset LESS length)
         string(SUBSTRING "${text}" ${offset} ${chunkSize} chunk)
-        string(APPEND content "R\"PHISIKS_GLSL(${chunk})PHISIKS_GLSL\"\n")
+        string(APPEND content "R\"OGEN_GLSL(${chunk})OGEN_GLSL\"\n")
         math(EXPR offset "${offset} + ${chunkSize}")
     endwhile()
     if(length EQUAL 0)

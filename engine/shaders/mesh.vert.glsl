@@ -4,7 +4,7 @@
 // 4.1: one instanced draw per command with u_baseInstance.
 #include "common.glsl"
 
-#ifdef PHISIKS_GL41
+#ifdef OGEN_GL41
 layout(binding = 12) uniform usamplerBuffer u_remapTexels;
 uniform uint u_baseInstance;
 uint LoadRemap() { return texelFetch(u_remapTexels, int(u_baseInstance) + gl_InstanceID).r; }

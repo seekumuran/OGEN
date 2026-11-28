@@ -22,11 +22,11 @@
 #include "Editor.h"
 #include "EditorInternal.h"
 
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Scene/SceneSerializer.h"
-#include "Phisiks/UI/ImGuiLayer.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Scene/SceneSerializer.h"
+#include "Ogen/UI/ImGuiLayer.h"
 
 #include <imgui.h>
 #include <ImGuizmo.h>
@@ -39,7 +39,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Editor {
     namespace {

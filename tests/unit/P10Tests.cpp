@@ -5,12 +5,12 @@
 
 
 #include "compute/AdvancedWorld.h"
-#include "Phisiks/Math/Integrators.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Fields.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Math/Integrators.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Fields.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/gtc/quaternion.hpp>
 
@@ -19,7 +19,7 @@
 #include <set>
 #include <vector>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace {
     void StepScene(Scene& scene, int steps, float dt = 1.0f / 60.0f) {

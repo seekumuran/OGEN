@@ -4,7 +4,7 @@
 # and is checked locally (BUILD_WINDOWS.md).
 #
 # Runners have no GPU. The build jobs run the headless ctest (unit tests, layering, deterministic
-# replay; PHISIKS_TEST_SKIP_RENDER=ON skips the tests that need an OpenGL window). The rendered
+# replay; OGEN_TEST_SKIP_RENDER=ON skips the tests that need an OpenGL window). The rendered
 # runtime tests run in their own jobs on software OpenGL (Linux: Mesa llvmpipe under Xvfb; macOS:
 # the runner's OpenGL 4.1): those jobs are not required for the build to pass, but their failures
 # are shown as failed jobs, not hidden.
@@ -32,7 +32,7 @@ jobs:
         if: steps.occt.outputs.cache-hit != 'true'
         run: python tools/build_occt.py --generator "Visual Studio 17 2022"
       - name: Configure (portable backends, GLFW via FetchContent, Open CASCADE)
-        run: cmake -S . -B Build/ci -G "Visual Studio 17 2022" -A x64 -DPHISIKS_PHYSICS_BACKEND=Native -DPHISIKS_AUDIO_BACKEND=miniaudio -DPHISIKS_CAD_KERNEL=OCCT -DPHISIKS_TEST_SKIP_RENDER=ON
+        run: cmake -S . -B Build/ci -G "Visual Studio 17 2022" -A x64 -DOGEN_PHYSICS_BACKEND=Native -DOGEN_AUDIO_BACKEND=miniaudio -DOGEN_CAD_KERNEL=OCCT -DOGEN_TEST_SKIP_RENDER=ON
       - name: Build
         shell: bash
         run: bash tools/ci_build.sh cmake --build Build/ci --config Release --parallel
@@ -62,7 +62,7 @@ jobs:
         if: steps.occt.outputs.cache-hit != 'true'
         run: python3 tools/build_occt.py --generator "Ninja"
       - name: Configure
-        run: cmake --preset linux-release -DPHISIKS_CAD_KERNEL=OCCT -DPHISIKS_TEST_SKIP_RENDER=ON
+        run: cmake --preset linux-release -DOGEN_CAD_KERNEL=OCCT -DOGEN_TEST_SKIP_RENDER=ON
       - name: Build
         run: bash tools/ci_build.sh cmake --build --preset linux-release --parallel
       - name: Tests (unit, layering, deterministic replay)
@@ -92,9 +92,9 @@ jobs:
       - name: Runtime tests, OpenGL 4.1 tier on llvmpipe
         run: |
           chmod +x Build/bin-linux-release/Release/*
-          CI_XVFB=1 CI_GDB=1 bash tools/ci_report.sh Build/runs/ci-linux ./Build/bin-linux-release/Release/PhisiksRuntimeTests --autotest --gl41 --hidden --run-dir Build/runs/ci-linux
+          CI_XVFB=1 CI_GDB=1 bash tools/ci_report.sh Build/runs/ci-linux ./Build/bin-linux-release/Release/OgenRuntimeTests --autotest --gl41 --hidden --run-dir Build/runs/ci-linux
       - name: PAI protocol and permission checks (editor over stdio, llvmpipe)
-        run: xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/pai_client/pai_client.py --check --gl41 --exe ./Build/bin-linux-release/Release/Phisiks
+        run: xvfb-run -a -s "-screen 0 1280x800x24" python3 examples/pai_client/pai_client.py --check --gl41 --exe ./Build/bin-linux-release/Release/Ogen
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -126,7 +126,7 @@ jobs:
         if: steps.occt.outputs.cache-hit != 'true'
         run: python3 tools/build_occt.py --generator "Ninja"
       - name: Configure
-        run: cmake --preset macos-release -DPHISIKS_BUNDLED_GLFW=ON -DPHISIKS_CAD_KERNEL=OCCT -DPHISIKS_TEST_SKIP_RENDER=ON
+        run: cmake --preset macos-release -DOGEN_BUNDLED_GLFW=ON -DOGEN_CAD_KERNEL=OCCT -DOGEN_TEST_SKIP_RENDER=ON
       - name: Build
         run: bash tools/ci_build.sh cmake --build --preset macos-release --parallel
       - name: Tests (unit, layering, deterministic replay)
@@ -151,7 +151,7 @@ jobs:
         run: |
           chmod +x Build/bin-macos-release/Release/*
           system_profiler SPDisplaysDataType | grep -E "Chipset|Metal|Vendor" | sed 's/^ */::notice title=Display::/' || true
-          CI_NO_GL_OK=1 bash tools/ci_report.sh Build/runs/ci-macos ./Build/bin-macos-release/Release/PhisiksRuntimeTests --autotest --gl41 --hidden --run-dir Build/runs/ci-macos
+          CI_NO_GL_OK=1 bash tools/ci_report.sh Build/runs/ci-macos ./Build/bin-macos-release/Release/OgenRuntimeTests --autotest --gl41 --hidden --run-dir Build/runs/ci-macos
       - uses: actions/upload-artifact@v4
         if: always()
         with:

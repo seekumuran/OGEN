@@ -2,14 +2,14 @@
 #include "Pai.h"
 
 #include "Editor.h"
-#include "Phisiks/Assets/AssetDatabase.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Render/RenderStats.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Scene/SceneSerializer.h"
-#include "Phisiks/Version.h"
+#include "Ogen/Assets/AssetDatabase.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Render/RenderStats.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Scene/SceneSerializer.h"
+#include "Ogen/Version.h"
 
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
@@ -29,7 +29,7 @@
 #include <stdexcept>
 
 using json = nlohmann::json;
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Pai {
     namespace {
@@ -133,6 +133,7 @@ namespace Pai {
             if (key == "audioSource") check("clip", false);
             if (key == "skinnedModel") check("path", false);
             if (key == "terrain") check("heightmapImage", false);
+            if (key == "cadModel") check("source", false);
         }
 
         // A mutation: refused while playing; one undo step.
@@ -169,7 +170,7 @@ namespace Pai {
                 } } },
                 { "engine.state", { Needs::Read, "{}", "engine version, simulation state and timing, render statistics", [](Context& c, const json&) {
                     const RenderStats r = GetRenderStats();
-                    return json{ { "version", PHISIKS_VERSION_STRING }, { "state", ToString(c.ctx.state) }, { "frame", c.ctx.stats.frameIndex },
+                    return json{ { "version", OGEN_VERSION_STRING }, { "state", ToString(c.ctx.state) }, { "frame", c.ctx.stats.frameIndex },
                                  { "simulationTime", c.ctx.stats.simulationTime }, { "fixedSteps", c.ctx.stats.totalFixedSteps },
                                  { "cpuFrameMs", c.ctx.stats.cpuFrameMs }, { "renderObjects", r.meshObjects }, { "drawCommands", r.drawCommands }, { "trianglesDrawn", r.trianglesDrawn } };
                 } } },
@@ -212,7 +213,7 @@ namespace Pai {
                 { "assets.types", { Needs::Read, "{}", "asset types and their file formats", [](Context&, const json&) {
                     return json{ { "mesh", { ".obj", ".stl" } }, { "model", { ".gltf", ".glb" } }, { "texture", { ".png", ".jpg", ".jpeg", ".tga", ".bmp" } },
                                  { "audio", { ".wav" } }, { "scene", { ".scene.json" } }, { "script", { ".lua" } }, { "cad", { ".step", ".stp", ".iges", ".igs" } },
-                                 { "cad-document", { ".phcad" } } };
+                                 { "cad-document", { ".ogcad" } } };
                 } } },
                 { "assets.list", { Needs::Read, "{ type?: string, folder?: string, offset?: n, limit?: n }", "assets of the open project", [](Context& c, const json& p) {
                     const std::string type = p.contains("type") ? StringParam(c, p, "type") : std::string();
@@ -395,7 +396,7 @@ namespace Pai {
                     if (p.value("document", false)) out["document"] = json::parse(SceneSerializer::ComponentToJson(e, "cadModel")).value("document", json::object());
                     return out;
                 } } },
-                { "cad.create", { Needs::Write, "{ name, document?: { format: phisiks-cad, ... } }", "create a CAD part (one undo step); the document is validated", [](Context& c, const json& p) {
+                { "cad.create", { Needs::Write, "{ name, document?: { format: ogen-cad, ... } }", "create a CAD part (one undo step); the document is validated", [](Context& c, const json& p) {
                     RequireScene(c);
                     if (Editor::CurrentMode() == Editor::Mode::Play) Fail(NotNow, "the simulation is playing: stop it first (sim.stop)");
                     const std::string name = StringParam(c, p, "name");
@@ -409,7 +410,7 @@ namespace Pai {
                     out["id"] = Hex(e.GetGuid());
                     return out;
                 } } },
-                { "cad.set_document", { Needs::Write, "{ id | name, document: { format: phisiks-cad, ... } }", "replace a part's parametric document (validated; one undo step); returns the rebuilt part", [](Context& c, const json& p) {
+                { "cad.set_document", { Needs::Write, "{ id | name, document: { format: ogen-cad, ... } }", "replace a part's parametric document (validated; one undo step); returns the rebuilt part", [](Context& c, const json& p) {
                     Entity e = EntityParam(c, p);
                     if (!p.contains("document") || !p.at("document").is_object()) Fail(InvalidParams, "document must be an object");
                     if (Editor::CurrentMode() == Editor::Mode::Play) Fail(NotNow, "the simulation is playing: stop it first (sim.stop)");
@@ -426,7 +427,7 @@ namespace Pai {
                     if (!e.Has<CadModel>()) Fail(NotFound, "'" + e.GetName() + "' is not a CAD part");
                     if (Editor::CurrentMode() == Editor::Mode::Play) Fail(NotNow, "the simulation is playing: stop it first (sim.stop)");
                     json doc = json::parse(SceneSerializer::ComponentToJson(e, "cadModel")).value("document", json::object());
-                    if (doc.empty()) doc = { { "format", "phisiks-cad" }, { "version", 1 }, { "features", json::array() } };
+                    if (doc.empty()) doc = { { "format", "ogen-cad" }, { "version", 1 }, { "features", json::array() } };
                     json& params = doc["parameters"];
                     if (!params.is_array()) params = json::array();
                     bool found = false;
@@ -492,7 +493,7 @@ namespace Pai {
                 const bool granted = m.needs == Needs::Read ? perm.read : m.needs == Needs::Write ? perm.write : perm.simulate;
                 if (granted) methods.push_back(name);
             }
-            return { { "protocol", PROTOCOL }, { "protocolVersion", PROTOCOL_VERSION }, { "engine", "PHISIKS" }, { "engineVersion", PHISIKS_VERSION_STRING },
+            return { { "protocol", PROTOCOL }, { "protocolVersion", PROTOCOL_VERSION }, { "engine", "OGEN" }, { "engineVersion", OGEN_VERSION_STRING },
                      { "transport", "stdio, newline-delimited JSON-RPC 2.0" },
                      { "permissions", { { "read", perm.read }, { "write", perm.write }, { "simulate", perm.simulate } } },
                      { "limits", { { "maxRequestBytes", limits.maxRequestBytes }, { "maxQueued", limits.maxQueued }, { "maxPerFrame", limits.maxPerFrame },

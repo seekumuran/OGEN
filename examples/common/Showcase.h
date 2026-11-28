@@ -1,7 +1,7 @@
 #pragma once
-// Phisiks showcase framework (examples/common), shared by the four hero demos.
+// OGEN showcase framework (examples/common), shared by the four hero demos.
 //
-//   ShowcaseScene     a Phisiks::Scene with five cinematic spline camera shots (keys 1-5, 0 = free
+//   ShowcaseScene     a Ogen::Scene with five cinematic spline camera shots (keys 1-5, 0 = free
 //                     camera), a visualisation-mode switcher (M cycles, F3 toggles the CAD view):
 //                       Final Render | Wireframe | 3D SDF & Vector Fields | Raw Compute Particles |
 //                       CAD 4-way orthographic (perspective + top / front / side, blueprint grid)
@@ -14,9 +14,9 @@
 //   RegisterAll()     registers the four showcase scenes (hosted by the runtime tests as well).
 //
 // Demos only implement Build() and optional hooks; the framework owns modes, cameras and the HUD.
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/gtc/quaternion.hpp>
 #include <glm/vec3.hpp>
@@ -27,7 +27,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks { class SceneManager; }
+namespace Ogen { class SceneManager; }
 
 namespace Showcase {
     class ShowcaseTest;
@@ -57,51 +57,51 @@ namespace Showcase {
         const char* executable;
     };
     const std::vector<DemoInfo>& Demos();
-    void RegisterAll(Phisiks::SceneManager& scenes);
+    void RegisterAll(Ogen::SceneManager& scenes);
 
-    class ShowcaseScene : public Phisiks::Scene {
+    class ShowcaseScene : public Ogen::Scene {
     public:
         explicit ShowcaseScene(const std::string& name) : Scene(name) {}
 
         // ---- demo hooks
-        virtual void Build(Phisiks::GameContext& ctx) = 0;                 // create the world (OnEnter)
-        virtual void Tick(Phisiks::GameContext& /*ctx*/, float /*dt*/) {}   // per frame while running
-        virtual void FixedTick(Phisiks::GameContext& /*ctx*/, float /*dt*/) {}
+        virtual void Build(Ogen::GameContext& ctx) = 0;                 // create the world (OnEnter)
+        virtual void Tick(Ogen::GameContext& /*ctx*/, float /*dt*/) {}   // per frame while running
+        virtual void FixedTick(Ogen::GameContext& /*ctx*/, float /*dt*/) {}
         virtual std::vector<CameraShot> Shots() = 0;                       // five shots (keys 1-5)
-        virtual void BuildSdf(Phisiks::Render::SdfVisualization& /*sdf*/) {}             // Fields mode
-        virtual bool BuildFieldView(Phisiks::Render::FieldVisualization& /*field*/) { return false; }
+        virtual void BuildSdf(Ogen::Render::SdfVisualization& /*sdf*/) {}             // Fields mode
+        virtual bool BuildFieldView(Ogen::Render::FieldVisualization& /*field*/) { return false; }
         virtual glm::vec4 CadBounds() const { return glm::vec4(0.0f, 0.0f, 0.0f, 20.0f); }   // centre, half size (m)
-        virtual void DrawPanel(Phisiks::GameContext& /*ctx*/) {}         // demo control groups (inside the right console panel)
-        virtual void DrawMenu(Phisiks::GameContext& /*ctx*/) {}          // extra items in the Simulation menu
+        virtual void DrawPanel(Ogen::GameContext& /*ctx*/) {}         // demo control groups (inside the right console panel)
+        virtual void DrawMenu(Ogen::GameContext& /*ctx*/) {}          // extra items in the Simulation menu
         virtual void AddTests(ShowcaseTest& /*test*/) {}                  // --autotest steps
         virtual uint32_t CpuEffectParticles() const { return 0; }        // CPU-side VFX particles (sparks, LiDAR points, ...)
         virtual const char* Controls() const { return ""; }
         virtual void OnViewModeChanged(ViewMode /*mode*/) {}
 
         // ---- framework
-        void OnEnter(Phisiks::GameContext& ctx) final;
-        void OnExit(Phisiks::GameContext& ctx) override;
-        void Update(Phisiks::GameContext& ctx, float dt) final;
-        void FixedUpdate(Phisiks::GameContext& ctx, float dt) final;
-        void DrawUI(Phisiks::GameContext& ctx) override;                // CAD labels + blueprint grid
+        void OnEnter(Ogen::GameContext& ctx) final;
+        void OnExit(Ogen::GameContext& ctx) override;
+        void Update(Ogen::GameContext& ctx, float dt) final;
+        void FixedUpdate(Ogen::GameContext& ctx, float dt) final;
+        void DrawUI(Ogen::GameContext& ctx) override;                // CAD labels + blueprint grid
 
         void SetViewMode(ViewMode mode);
         ViewMode GetViewMode() const { return m_mode; }
-        void PlayShot(Phisiks::GameContext& ctx, int index);             // 0..4
-        void StopShot(Phisiks::GameContext& ctx);
+        void PlayShot(Ogen::GameContext& ctx, int index);             // 0..4
+        void StopShot(Ogen::GameContext& ctx);
         int ActiveShot() const { return m_shot; }
         float ElapsedTime() const { return m_time; }
 
         // Helpers for building worlds (materials are plain Render::MaterialDesc).
-        Phisiks::Entity Box(const std::string& name, const glm::vec3& centre, const glm::vec3& size, const std::string& material,
+        Ogen::Entity Box(const std::string& name, const glm::vec3& centre, const glm::vec3& size, const std::string& material,
                             float mass = 0.0f, const glm::quat& rotation = glm::quat(1, 0, 0, 0));
-        Phisiks::Entity Ball(const std::string& name, const glm::vec3& centre, float radius, const std::string& material, float mass = 0.0f);
-        Phisiks::Entity Visual(const std::string& name, const char* mesh, const std::string& material, const glm::vec3& position,
+        Ogen::Entity Ball(const std::string& name, const glm::vec3& centre, float radius, const std::string& material, float mass = 0.0f);
+        Ogen::Entity Visual(const std::string& name, const char* mesh, const std::string& material, const glm::vec3& position,
                                const glm::vec3& scale, const glm::quat& rotation = glm::quat(1, 0, 0, 0));
-        Phisiks::Entity Ground(float size, const std::string& material, float patternPerMetre = 1.0f);
-        Phisiks::Entity Sun(const glm::vec3& direction, const glm::vec3& color, float illuminance, bool shadows = true);
-        Phisiks::Entity PointLight(const std::string& name, const glm::vec3& position, const glm::vec3& color, float range, float intensity);
-        Phisiks::Entity SpotLight(const std::string& name, const glm::vec3& position, const glm::vec3& target, const glm::vec3& color,
+        Ogen::Entity Ground(float size, const std::string& material, float patternPerMetre = 1.0f);
+        Ogen::Entity Sun(const glm::vec3& direction, const glm::vec3& color, float illuminance, bool shadows = true);
+        Ogen::Entity PointLight(const std::string& name, const glm::vec3& position, const glm::vec3& color, float range, float intensity);
+        Ogen::Entity SpotLight(const std::string& name, const glm::vec3& position, const glm::vec3& target, const glm::vec3& color,
                                   float range, float intensity, float outerAngle, bool shadows = false);
 
     private:
@@ -111,7 +111,7 @@ namespace Showcase {
         ViewMode m_mode = ViewMode::Final;
         int m_shot = -1;
         float m_time = 0.0f;
-        Phisiks::Render::RenderSettings m_savedSettings;
+        Ogen::Render::RenderSettings m_savedSettings;
         std::vector<uint32_t> m_hiddenMeshes;                 // entity ids hidden by the particles view
     };
 
@@ -132,19 +132,19 @@ namespace Showcase {
     bool CadInkEnabled();
     // Registers (or replaces) a plain PBR material.
     void Material(const std::string& name, const glm::vec3& base, float roughness, float metallic = 0.0f,
-                  const glm::vec3& emissive = glm::vec3(0.0f), Phisiks::Render::Pattern pattern = Phisiks::Render::Pattern::None,
+                  const glm::vec3& emissive = glm::vec3(0.0f), Ogen::Render::Pattern pattern = Ogen::Render::Pattern::None,
                   const glm::vec3& patternColor = glm::vec3(0.2f), float patternScale = 1.0f, float lineWidth = 0.04f);
     // World-space ray through a window pixel of the main camera (mouse picking). False without a camera.
-    bool PixelRay(Phisiks::Scene& scene, const glm::vec2& pixel, const glm::vec2& windowSize, glm::vec3& origin, glm::vec3& direction);
+    bool PixelRay(Ogen::Scene& scene, const glm::vec2& pixel, const glm::vec2& windowSize, glm::vec3& origin, glm::vec3& direction);
 
-    ShowcaseScene* Current(Phisiks::GameContext& ctx);       // nullptr unless the current scene is a showcase
+    ShowcaseScene* Current(Ogen::GameContext& ctx);       // nullptr unless the current scene is a showcase
 
     // Per-frame framework input (keys 1-5 / 0 / M / F3); the showcase app and the runtime tests call it in OnUpdate.
-    void HandleInput(Phisiks::GameContext& ctx);
+    void HandleInput(Ogen::GameContext& ctx);
     // RetroDeck HUD + demo panel (inside IGame::OnGui). `backToLab` adds a button that requests that scene.
-    void DrawGui(Phisiks::GameContext& ctx, const char* backToLab = nullptr);
+    void DrawGui(Ogen::GameContext& ctx, const char* backToLab = nullptr);
     // Replay transport (step back / play / pause / step forward + scrub slider) for demo panels.
-    void TimelineControls(Phisiks::GameContext& ctx);
+    void TimelineControls(Ogen::GameContext& ctx);
     void SetTestMode(bool testMode);                         // automated runs ignore hardware keys
     // --export-dir / --export-vision of this run (demos add their own exports next to the engine's).
     const std::string& ExportDirectory();
@@ -158,7 +158,7 @@ namespace Showcase {
         float cullingSavings = 0.0f;                          // culled / (drawn + culled)
         uint32_t drawn = 0, culled = 0;
     };
-    Telemetry GetTelemetry(Phisiks::GameContext& ctx);
+    Telemetry GetTelemetry(Ogen::GameContext& ctx);
     constexpr double RAM_BUDGET_MB = 2560.0;
 
     // Executable entry point. Options: --autotest [--quick] --gl41 --quality low|medium|high

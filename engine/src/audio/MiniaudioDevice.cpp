@@ -1,5 +1,5 @@
 #include "audio/MiniaudioDevice.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Core/Log.h"
 #include "audio/Mixer.h"
 
 #define MINIAUDIO_IMPLEMENTATION
@@ -23,7 +23,7 @@
 #pragma GCC diagnostic pop
 #endif
 
-namespace Phisiks::Audio {
+namespace Ogen::Audio {
     namespace {
         void OnData(ma_device* device, void* output, const void*, ma_uint32 frames) {
             static_cast<Mixer*>(device->pUserData)->Mix(static_cast<float*>(output), frames);

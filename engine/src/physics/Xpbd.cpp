@@ -1,4 +1,4 @@
-#include "Phisiks/Physics/Xpbd.h"
+#include "Ogen/Physics/Xpbd.h"
 
 #include <glm/geometric.hpp>
 
@@ -8,7 +8,7 @@
 #include <set>
 #include <utility>
 
-namespace Phisiks::Physics::Xpbd {
+namespace Ogen::Physics::Xpbd {
     namespace {
         void AddDistance(Model& m, uint32_t a, uint32_t b, float compliance) {
             Constraint c;

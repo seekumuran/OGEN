@@ -3,7 +3,7 @@
 // Float32 stereo at the mixer rate, pulled by miniaudio's device thread.
 #include <cstdint>
 
-namespace Phisiks::Audio {
+namespace Ogen::Audio {
     class Mixer;
 
     class MiniaudioDevice {

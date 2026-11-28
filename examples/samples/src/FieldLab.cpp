@@ -2,19 +2,19 @@
 #include "SandboxScenes.h"
 #include "SceneBuilder.h"
 #include "P9Scenes.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Renderer.h"
 
 #include <glm/gtc/constants.hpp>
 
 #include <cmath>
 #include <string>
 
-using namespace Phisiks;
-using namespace Phisiks::Physics;
-using namespace Phisiks::Physics::Advanced;
+using namespace Ogen;
+using namespace Ogen::Physics;
+using namespace Ogen::Physics::Advanced;
 
 namespace Samples {
     using namespace FieldLayout;

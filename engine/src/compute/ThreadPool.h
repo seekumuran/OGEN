@@ -12,7 +12,7 @@
 #include <thread>
 #include <vector>
 
-namespace Phisiks::Compute {
+namespace Ogen::Compute {
     class ThreadPool {
     public:
         static ThreadPool& Get();   // hardware_concurrency - 1 workers (at least 1), created on first use

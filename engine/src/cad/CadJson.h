@@ -1,5 +1,5 @@
 #pragma once
-// nlohmann/json (MIT, vendor/nlohmann), private to PhisiksCad.
+// nlohmann/json (MIT, vendor/nlohmann), private to OgenCad.
 #if defined(_MSC_VER)
 #pragma warning(push, 0)
 #endif
@@ -8,6 +8,6 @@
 #pragma warning(pop)
 #endif
 
-namespace Phisiks::Cad {
+namespace Ogen::Cad {
     using json = nlohmann::json;
 }

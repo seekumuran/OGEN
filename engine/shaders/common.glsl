@@ -1,6 +1,6 @@
 // Shared declarations. Layouts must match the C++ structs in engine/src/render/Renderer.cpp.
 // Storage is read through Load*() accessors: shader-storage buffers on the OpenGL 4.6 tier, texture
-// buffers (texelFetch, RGBA32F texels) on the 4.1 tier (PHISIKS_GL41: macOS, older iGPUs). The
+// buffers (texelFetch, RGBA32F texels) on the 4.1 tier (OGEN_GL41: macOS, older iGPUs). The
 // renderer rewrites `layout(binding = N)` for 4.1 and sets the units / block bindings after linking.
 const float PI = 3.14159265358979;
 
@@ -48,7 +48,7 @@ struct Material {
     vec4 splatDetail;           // per-layer colour noise amount
 };
 
-#ifdef PHISIKS_GL41
+#ifdef OGEN_GL41
 layout(binding = 9) uniform samplerBuffer u_lightTexels;       // 4 texels per light
 layout(binding = 10) uniform samplerBuffer u_instanceTexels;   // 11 texels per instance (ids stored as float values)
 layout(binding = 11) uniform samplerBuffer u_materialTexels;   // 10 texels per material

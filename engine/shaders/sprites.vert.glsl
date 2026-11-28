@@ -4,7 +4,7 @@
 // next vec4 when u_stride > 1).
 #include "common.glsl"
 
-#ifdef PHISIKS_GL41
+#ifdef OGEN_GL41
 layout(binding = 13) uniform samplerBuffer u_elementTexels;
 vec4 LoadElement(uint i) { return texelFetch(u_elementTexels, int(i)); }
 #else

@@ -1,6 +1,6 @@
-// PHISIKS: the editor.
+// OGEN: the editor.
 //
-//   Phisiks [--open <scene.json>] [--project <dir>] [--gl41] [--quality low|medium|high] [--hot-reload [dir]]
+//   OGEN [--open <scene.json>] [--project <dir>] [--gl41] [--quality low|medium|high] [--hot-reload [dir]]
 //           [--pai [--pai-write] [--pai-simulate]] ... (--help)
 //
 // Starts with an empty scene (File > New / Open / Save, Create menu, hierarchy, inspector, gizmo,
@@ -11,8 +11,8 @@
 
 int main(int argc, char** argv) {
     Editor::Launch launch;
-    launch.app.windowTitle = "PHISIKS";
-    if (const int code = Editor::ParseCommandLine(argc, argv, "Phisiks", launch)) return code == -1 ? 0 : code;
+    launch.app.windowTitle = "OGEN - Open Geometry Engine";
+    if (const int code = Editor::ParseCommandLine(argc, argv, "Ogen", launch)) return code == -1 ? 0 : code;
     Editor::Configure(Editor::AppConfig{});
     if (launch.pai) {   // the agent interface: only when the user asks for it, with the permissions they grant
         Pai::Permissions permissions;

@@ -4,10 +4,10 @@
 // rest volumes) or exact (brute-force neighbour counts).
 #include "TestFramework.h"
 
-#include "Phisiks/Compute/Compute.h"
-#include "Phisiks/Physics/Fields.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Physics/Xpbd.h"
+#include "Ogen/Compute/Compute.h"
+#include "Ogen/Physics/Fields.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Physics/Xpbd.h"
 #include "compute/SpatialHash.h"
 
 #include <glm/gtc/constants.hpp>
@@ -16,8 +16,8 @@
 #include <random>
 #include <vector>
 
-using namespace Phisiks;
-using namespace Phisiks::Physics;
+using namespace Ogen;
+using namespace Ogen::Physics;
 
 // ============================================================================ force fields
 TEST_CASE("Fields: spherical gravity is GM/r^2 outside, GM r/R^3 inside, continuous at R") {
@@ -233,7 +233,7 @@ TEST_CASE("Fields: rigid body on a circular orbit around a planetary field keeps
 
 // ============================================================================ compute backends
 TEST_CASE("Compute: OpenGL backend needs the renderer; OpenCL and SYCL are hooks; CPU is always there") {
-    using namespace Phisiks::Compute;
+    using namespace Ogen::Compute;
     CHECK(GetBackend(BackendType::OpenGL) == nullptr);   // headless: no GL context
     CHECK(GetBackend(BackendType::OpenCL) == nullptr);
     CHECK(GetBackend(BackendType::SYCL) == nullptr);

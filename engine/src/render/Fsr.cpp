@@ -1,6 +1,6 @@
-// CPU reference of the spatial upscaler (see Phisiks/Render/Upscaler.h). Mirrors
+// CPU reference of the spatial upscaler (see Ogen/Render/Upscaler.h). Mirrors
 // engine/shaders/easu.frag.glsl and rcas.frag.glsl operation for operation.
-#include "Phisiks/Render/Upscaler.h"
+#include "Ogen/Render/Upscaler.h"
 
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -10,7 +10,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Phisiks::Render::Fsr {
+namespace Ogen::Render::Fsr {
     namespace {
         struct Image {
             const std::vector<uint8_t>& data;

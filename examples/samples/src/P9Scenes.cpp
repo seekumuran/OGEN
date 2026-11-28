@@ -1,15 +1,15 @@
 #include "P9Scenes.h"
 #include "SceneBuilder.h"
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/VFX/VFX.h"
-#include "Phisiks/World/Terrain.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/VFX/VFX.h"
+#include "Ogen/World/Terrain.h"
 
 #include <glm/gtc/quaternion.hpp>
 
@@ -18,7 +18,7 @@
 #include <memory>
 #include <string>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Samples {
     namespace {

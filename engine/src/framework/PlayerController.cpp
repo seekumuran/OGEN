@@ -1,9 +1,9 @@
-#include "Phisiks/Framework/PlayerController.h"
-#include "Phisiks/Framework/Input.h"
+#include "Ogen/Framework/PlayerController.h"
+#include "Ogen/Framework/Input.h"
 #include "framework/PhysicsLayers.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Core/Log.h"
 
-#include "Phisiks/Physics/Physics.h"
+#include "Ogen/Physics/Physics.h"
 
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -11,7 +11,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Phisiks {
+namespace Ogen {
     namespace {
         glm::vec3 MoveTowards(const glm::vec3& current, const glm::vec3& target, float maxDelta) {
             const glm::vec3 delta = target - current;

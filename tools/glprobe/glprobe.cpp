@@ -1,4 +1,4 @@
-// glprobe: reports whether this machine meets the Phisiks renderer requirements.
+// glprobe: reports whether this machine meets the OGEN renderer requirements.
 // Creates the same context the engine requests (GL 4.6 core, debug) and checks extensions.
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
         for (GLint i = 0; i < count; ++i) std::printf("  %s\n", glGetStringi(GL_EXTENSIONS, i));
     }
 
-    // The Phisiks renderer needs OpenGL 4.6 core only (DSA, multi-draw indirect, gl_BaseInstance,
+    // The OGEN renderer needs OpenGL 4.6 core only (DSA, multi-draw indirect, gl_BaseInstance,
     // cube map arrays, KHR_debug, anisotropic filtering are all core). Program binaries are
     // optional: without them the shader cache compiles every run.
     const bool versionOk = major > 4 || (major == 4 && minor >= 6);

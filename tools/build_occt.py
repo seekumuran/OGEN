@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Open CASCADE Technology (OCCT) subset that PHISIKS CAD uses, into vendor/occt.
+"""Builds the Open CASCADE Technology (OCCT) subset that OGEN CAD uses, into vendor/occt.
 
     python tools/build_occt.py                 # download + build + install (skipped if installed)
     python tools/build_occt.py --force         # rebuild
@@ -15,7 +15,7 @@ DataExchange needs TKXCAF, which needs TKV3d / TKService; they are built without
 OpenGL. Not built: Visualization (TKOpenGl), ApplicationFramework UI, Draw, DETools, samples.
 
 Result: vendor/occt/{include/opencascade, lib, bin (Windows DLLs), cmake config, licences}.
-PHISIKS finds it with -DPHISIKS_OCCT_DIR=vendor/occt (the default when it exists).
+OGEN finds it with -DOGEN_OCCT_DIR=vendor/occt (the default when it exists).
 """
 import hashlib
 import os
@@ -43,7 +43,7 @@ PREFIX = os.path.abspath(arg("--prefix", os.path.join(ROOT, "vendor", "occt")))
 WORK = os.path.abspath(arg("--work", os.path.join(ROOT, "Build", "occt")))
 GENERATOR = arg("--generator")
 FORCE = "--force" in sys.argv
-STAMP = os.path.join(PREFIX, "PHISIKS_OCCT_BUILD.txt")
+STAMP = os.path.join(PREFIX, "OGEN_OCCT_BUILD.txt")
 
 
 def run(cmd, **kw):
@@ -94,7 +94,7 @@ def main():
         "USE_RAPIDJSON": "OFF", "USE_DRACO": "OFF", "USE_TBB": "OFF", "USE_VTK": "OFF",
         "USE_TK": "OFF", "USE_XLIB": "OFF", "USE_OPENGL": "OFF", "USE_GLES2": "OFF", "USE_D3D": "OFF",
         "USE_MMGR_TYPE": "NATIVE",
-        # next to each other (PHISIKS copies them beside its programs) or in prefix/lib
+        # next to each other (OGEN copies them beside its programs) or in prefix/lib
         "CMAKE_INSTALL_RPATH": "@loader_path;@loader_path/../lib" if sys.platform == "darwin" else "$ORIGIN;$ORIGIN/../lib",
     }
     cmd = ["cmake", "-S", src, "-B", build] + [f"-D{k}={v}" for k, v in options.items()]

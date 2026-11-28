@@ -7,53 +7,53 @@
 //              navigation grid with an 8-agent crowd crossing, and a Doppler-shifted spatial drone
 //   Joints     hinge door (limits), motorised windmill, ball-socket chain, prismatic elevator,
 //              spring-damper bob, all driven or reacting through Lua scripts
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/vec3.hpp>
 
 #include <string>
 
-namespace Phisiks { class SceneManager; }
+namespace Ogen { class SceneManager; }
 
 namespace Samples {
-    class AnimationScene : public Phisiks::Scene {
+    class AnimationScene : public Ogen::Scene {
     public:
         AnimationScene() : Scene("Animation") {}
-        void OnEnter(Phisiks::GameContext& ctx) override;
-        void Update(Phisiks::GameContext& ctx, float dt) override;
-        void DrawUI(Phisiks::GameContext& ctx) override;
+        void OnEnter(Ogen::GameContext& ctx) override;
+        void Update(Ogen::GameContext& ctx, float dt) override;
+        void DrawUI(Ogen::GameContext& ctx) override;
         bool cameraPathAttached = false;
     };
 
-    class VfxScene : public Phisiks::Scene {
+    class VfxScene : public Ogen::Scene {
     public:
         VfxScene() : Scene("VFX") {}
-        void OnEnter(Phisiks::GameContext& ctx) override;
-        void Update(Phisiks::GameContext& ctx, float dt) override;
-        void DrawUI(Phisiks::GameContext& ctx) override;
+        void OnEnter(Ogen::GameContext& ctx) override;
+        void Update(Ogen::GameContext& ctx, float dt) override;
+        void DrawUI(Ogen::GameContext& ctx) override;
     private:
         float m_time = 0.0f;
     };
 
-    class TerrainScene : public Phisiks::Scene {
+    class TerrainScene : public Ogen::Scene {
     public:
         TerrainScene() : Scene("Terrain") {}
-        void OnEnter(Phisiks::GameContext& ctx) override;
-        void Update(Phisiks::GameContext& ctx, float dt) override;
-        void DrawUI(Phisiks::GameContext& ctx) override;
+        void OnEnter(Ogen::GameContext& ctx) override;
+        void Update(Ogen::GameContext& ctx, float dt) override;
+        void DrawUI(Ogen::GameContext& ctx) override;
         uint32_t crossings = 0;          // agent arrivals (targets swap on arrival)
     private:
         float m_time = 0.0f;
     };
 
-    class JointsScene : public Phisiks::Scene {
+    class JointsScene : public Ogen::Scene {
     public:
         JointsScene() : Scene("Joints") {}
-        void OnEnter(Phisiks::GameContext& ctx) override;
-        void DrawUI(Phisiks::GameContext& ctx) override;
+        void OnEnter(Ogen::GameContext& ctx) override;
+        void DrawUI(Ogen::GameContext& ctx) override;
     };
 
-    void RegisterP9Scenes(Phisiks::SceneManager& scenes);
+    void RegisterP9Scenes(Ogen::SceneManager& scenes);
     void RegisterP9Materials();
 
     // Sample caption: shown in the sample browser panel while the editor panels are visible (no

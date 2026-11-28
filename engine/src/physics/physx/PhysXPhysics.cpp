@@ -1,6 +1,6 @@
-// Phisiks::Physics implementation (PhysX 5 backend). Written against the PhysX SDK documentation.
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Core/Log.h"
+// Ogen::Physics implementation (PhysX 5 backend). Written against the PhysX SDK documentation.
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Core/Log.h"
 #include "physics/physx/PhysicsCore.h"
 
 #pragma warning(push, 0)
@@ -18,7 +18,7 @@
 
 using namespace physx;
 
-namespace Phisiks::Physics {
+namespace Ogen::Physics {
     namespace {
         // ------------------------------------------------------------------ conversions
         PxVec3 ToPx(const glm::vec3& v) { return PxVec3(v.x, v.y, v.z); }

@@ -2,31 +2,31 @@
 // component stored, stable ids, migration from version 1), entity / component JSON and snapshots.
 #include "TestFramework.h"
 
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Framework/GameplayComponents.h"
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Scene/SceneSerializer.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/VFX/VFX.h"
-#include "Phisiks/Version.h"
-#include "Phisiks/World/Terrain.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Framework/GameplayComponents.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Scene/SceneSerializer.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/VFX/VFX.h"
+#include "Ogen/Version.h"
+#include "Ogen/World/Terrain.h"
 
 #include <cmath>
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 // ============================================================================ version
-TEST_CASE("Version: Phisiks/Version.h reports the CMake project version") {
-    // PHISIKS_EXPECTED_* come from project(Phisiks VERSION ...) through the test target's definitions.
-    CHECK(PHISIKS_VERSION_MAJOR == PHISIKS_EXPECTED_MAJOR);
-    CHECK(PHISIKS_VERSION_MINOR == PHISIKS_EXPECTED_MINOR);
-    CHECK(PHISIKS_VERSION_PATCH == PHISIKS_EXPECTED_PATCH);
-    CHECK(std::string(PHISIKS_VERSION_STRING) == PHISIKS_EXPECTED_STRING);
-    CHECK(std::string(PHISIKS_VERSION_STRING) == std::to_string(PHISIKS_VERSION_MAJOR) + "." + std::to_string(PHISIKS_VERSION_MINOR) + "." + std::to_string(PHISIKS_VERSION_PATCH));
-    CHECK(PHISIKS_VERSION == PHISIKS_VERSION_MAJOR * 10000 + PHISIKS_VERSION_MINOR * 100 + PHISIKS_VERSION_PATCH);
+TEST_CASE("Version: Ogen/Version.h reports the CMake project version") {
+    // OGEN_EXPECTED_* come from project(OGEN VERSION ...) through the test target's definitions.
+    CHECK(OGEN_VERSION_MAJOR == OGEN_EXPECTED_MAJOR);
+    CHECK(OGEN_VERSION_MINOR == OGEN_EXPECTED_MINOR);
+    CHECK(OGEN_VERSION_PATCH == OGEN_EXPECTED_PATCH);
+    CHECK(std::string(OGEN_VERSION_STRING) == OGEN_EXPECTED_STRING);
+    CHECK(std::string(OGEN_VERSION_STRING) == std::to_string(OGEN_VERSION_MAJOR) + "." + std::to_string(OGEN_VERSION_MINOR) + "." + std::to_string(OGEN_VERSION_PATCH));
+    CHECK(OGEN_VERSION == OGEN_VERSION_MAJOR * 10000 + OGEN_VERSION_MINOR * 100 + OGEN_VERSION_PATCH);
 }
 
 // ============================================================================ what a save does not keep
@@ -118,7 +118,7 @@ TEST_CASE("SceneSerializer v2: every component round-trips; ids are kept") {
 }
 
 TEST_CASE("SceneSerializer v2: version 1 files load (migration) and get new ids") {
-    const std::string v1 = R"({"format":"phisiks-scene","version":1,"name":"Old","materials":{},
+    const std::string v1 = R"({"format":"ogen-scene","version":1,"name":"Old","materials":{},
         "entities":[{"name":"Root","parent":-1,"transform":{"position":[1,0,0],"rotation":[1,0,0,0],"scale":[1,1,1]},
                      "meshRenderer":{"mesh":"Sphere","material":"","uvScale":[1,1],"visible":true,"castShadows":true}},
                     {"name":"Child","parent":0,"transform":{"position":[0,2,0]}}]})";
@@ -132,19 +132,19 @@ TEST_CASE("SceneSerializer v2: version 1 files load (migration) and get new ids"
     const std::string rewritten = SceneSerializer::ToJson(s);
     CHECK(rewritten.find("\"version\": 2") != std::string::npos && rewritten.find("\"id\"") != std::string::npos);
     Scene t("NoVersion");   // no version key at all = version 1
-    CHECK(SceneSerializer::FromJson(t, R"({"format":"phisiks-scene","entities":[{"name":"A"}]})", &error) && t.EntityCount() == 1);
+    CHECK(SceneSerializer::FromJson(t, R"({"format":"ogen-scene","entities":[{"name":"A"}]})", &error) && t.EntityCount() == 1);
 }
 
 TEST_CASE("SceneSerializer v2: a damaged component value or duplicate id changes nothing") {
     Scene s("Keep");
     s.CreateEntity("Survivor");
     std::string error;
-    const std::string badValue = R"({"format":"phisiks-scene","version":2,"entities":[{"id":"00000000000000aa","name":"X","light":{"intensity":"bright"}}]})";
+    const std::string badValue = R"({"format":"ogen-scene","version":2,"entities":[{"id":"00000000000000aa","name":"X","light":{"intensity":"bright"}}]})";
     CHECK(!SceneSerializer::FromJson(s, badValue, &error) && !error.empty() && s.FindByName("Survivor"));
-    const std::string duplicate = R"({"format":"phisiks-scene","version":2,"entities":[{"id":"00000000000000aa","name":"X"},{"id":"00000000000000aa","name":"Y"}]})";
+    const std::string duplicate = R"({"format":"ogen-scene","version":2,"entities":[{"id":"00000000000000aa","name":"X"},{"id":"00000000000000aa","name":"Y"}]})";
     CHECK(!SceneSerializer::FromJson(s, duplicate, &error) && error.find("duplicate") != std::string::npos && s.FindByName("Survivor"));
-    CHECK(!SceneSerializer::FromJson(s, R"({"format":"phisiks-scene","version":3,"entities":[]})", &error) && s.FindByName("Survivor"));
-    CHECK(!SceneSerializer::FromJson(s, R"({"format":"phisiks-scene","version":2,"entities":[{"id":"xyz"}]})", &error) && s.FindByName("Survivor"));
+    CHECK(!SceneSerializer::FromJson(s, R"({"format":"ogen-scene","version":3,"entities":[]})", &error) && s.FindByName("Survivor"));
+    CHECK(!SceneSerializer::FromJson(s, R"({"format":"ogen-scene","version":2,"entities":[{"id":"xyz"}]})", &error) && s.FindByName("Survivor"));
 }
 
 TEST_CASE("SceneSerializer: entity trees, component JSON and validation") {

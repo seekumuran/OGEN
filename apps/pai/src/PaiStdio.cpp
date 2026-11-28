@@ -5,8 +5,8 @@
 #include "Pai.h"
 
 #include "Editor.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Framework/GameContext.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Framework/GameContext.h"
 
 #include <atomic>
 #include <cstdio>
@@ -18,7 +18,7 @@
 #include <thread>
 
 namespace Pai {
-    void FrameStep(Phisiks::GameContext& ctx);   // Pai.cpp
+    void FrameStep(Ogen::GameContext& ctx);   // Pai.cpp
 
     namespace {
         struct Server {
@@ -56,10 +56,10 @@ namespace Pai {
                 if (full) WriteLine(*s, "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32004,\"message\":\"request queue full (" + std::to_string(s->limits.maxQueued) + "): wait for responses\"}}");
             }
             s->inputClosed = true;
-            Phisiks::Log::Info() << "PAI: input closed (" << (std::cin.eof() ? "end of stream" : "read error") << "); the editor keeps running";
+            Ogen::Log::Info() << "PAI: input closed (" << (std::cin.eof() ? "end of stream" : "read error") << "); the editor keeps running";
         }
 
-        void Pump(Phisiks::GameContext& ctx) {
+        void Pump(Ogen::GameContext& ctx) {
             Server* s = g_server.get();
             if (!s) return;
             FrameStep(ctx);
@@ -79,13 +79,13 @@ namespace Pai {
 
     bool StartStdio(const Permissions& permissions, const Limits& limits) {
         if (g_server) return false;
-        Phisiks::Log::SetConsoleToStderr(true);
+        Ogen::Log::SetConsoleToStderr(true);
         g_server = std::make_unique<Server>(permissions, limits);
         g_server->running = true;
         g_server->reader = std::thread(ReadLoop, g_server.get());
         g_server->reader.detach();   // blocked in getline until the client closes stdin or the process exits
         Editor::AddFrameHook(Pump);
-        Phisiks::Log::Info() << "PAI: listening on stdio (" << PROTOCOL << " " << PROTOCOL_VERSION << "; permissions: read"
+        Ogen::Log::Info() << "PAI: listening on stdio (" << PROTOCOL << " " << PROTOCOL_VERSION << "; permissions: read"
                              << (permissions.write ? ", write" : "") << (permissions.simulate ? ", simulate" : "") << ")";
         return true;
     }
@@ -95,7 +95,7 @@ namespace Pai {
         g_server->running = false;
         g_lastStats = g_server->dispatcher.GetStats();
         g_server.release();   // the detached reader may still reference it until the process ends
-        Phisiks::Log::SetConsoleToStderr(false);
+        Ogen::Log::SetConsoleToStderr(false);
     }
 
     bool Running() { return g_server != nullptr; }

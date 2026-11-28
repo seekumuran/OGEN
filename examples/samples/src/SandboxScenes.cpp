@@ -2,17 +2,17 @@
 #include "FieldLab.h"
 #include "SceneBuilder.h"
 #include "Editor.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/GameplayComponents.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/GameplayComponents.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Render/Renderer.h"
 
 #include <glm/gtc/quaternion.hpp>
 
 #include <memory>
 #include <string>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Samples {
     namespace {

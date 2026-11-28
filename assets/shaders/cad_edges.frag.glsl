@@ -1,5 +1,5 @@
 #version 460 core
-// CAD ink outlines (Phisiks showcase post pass, see Render::PostPass): dark edge lines where the
+// CAD ink outlines (OGEN showcase post pass, see Render::PostPass): dark edge lines where the
 // entity id changes (part silhouettes, also seen through ghosted casings, which write no ids) and
 // where the linear depth jumps or folds (creases inside one part).
 //   u_params[0]  x strength 0..1, y line width (px), z relative depth-jump threshold

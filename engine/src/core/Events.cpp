@@ -1,6 +1,6 @@
-#include "Phisiks/Core/Events.h"
+#include "Ogen/Core/Events.h"
 
-namespace Phisiks {
+namespace Ogen {
     EventBus& GlobalEvents() {
         static EventBus bus;
         return bus;

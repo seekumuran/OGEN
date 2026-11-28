@@ -1,9 +1,9 @@
 #include "render/gl/GLObjects.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Core/Log.h"
 
 #include <algorithm>
 
-namespace Phisiks::Render::GL {
+namespace Ogen::Render::GL {
     namespace {
         Tier g_tier = Tier::GL46;
 

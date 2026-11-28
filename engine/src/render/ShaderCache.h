@@ -7,20 +7,20 @@
 // Crash safety: before compiling, the program name is written to a journal file which is removed
 // once it linked. If a run dies inside the driver compiler, the next run finds the journal, logs
 // the program that was being compiled, and rebuilds that one program in safe mode
-// (`#pragma optimize(off)`, PHISIKS_SAFE_MODE defined).
+// (`#pragma optimize(off)`, OGEN_SAFE_MODE defined).
 
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/Render/Renderer.h"
 #include "render/gl/GLObjects.h"
 
 #include <filesystem>
 #include <string>
 #include <vector>
 
-namespace Phisiks::Render {
+namespace Ogen::Render {
     class ShaderCache {
     public:
-        // Directory: $PHISIKS_SHADER_CACHE_DIR, else %LOCALAPPDATA%/Phisiks/ShaderCache,
-        // else ./.phisiks_cache/shaders. Call with a current GL context.
+        // Directory: $OGEN_SHADER_CACHE_DIR, else %LOCALAPPDATA%/Ogen/ShaderCache,
+        // else ./.ogen_cache/shaders. Call with a current GL context.
         void Init();
         // Returns 0 on failure (logged). Stages must be fully preprocessed.
         GLuint GetProgram(const std::string& name, std::vector<GL::StageSource> stages);

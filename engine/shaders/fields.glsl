@@ -1,4 +1,4 @@
-// Force fields (mirrors Phisiks::Physics::FieldMath in engine/include/Phisiks/Physics/Fields.h).
+// Force fields (mirrors Ogen::Physics::FieldMath in engine/include/Ogen/Physics/Fields.h).
 // Affect mask bits: 1 rigid bodies, 2 particles, 4 soft bodies.
 struct Field {
     vec4 originType;        // xyz origin, w type (0 uniform, 1 spherical gravity, 2 vortex, 3 n-body)

@@ -1,12 +1,12 @@
-#include "Phisiks/Render/RenderStats.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Render/RenderStats.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
 #include "render/RendererInternal.h"
 
 #include <algorithm>
 #include <vector>
 
-namespace Phisiks {
+namespace Ogen {
     // Writes the image the renderer last presented (scene + overlay text). Reading the renderer's
     // own texture, not the window's back buffer, makes screenshots independent of swap-chain
     // behaviour (buffer age, flip model).

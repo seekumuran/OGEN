@@ -1,7 +1,7 @@
-#include "Phisiks/VFX/VFX.h"
-#include "Phisiks/Core/Time.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/VFX/VFX.h"
+#include "Ogen/Core/Time.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/geometric.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -10,7 +10,7 @@
 #include <cmath>
 #include <vector>
 
-namespace Phisiks::VFX {
+namespace Ogen::VFX {
     namespace {
         Stats g_stats;
 

@@ -1,10 +1,10 @@
-// Headless tests for Phisiks::Math: dual quaternions, rotors, integrators, SDFs.
+// Headless tests for Ogen::Math: dual quaternions, rotors, integrators, SDFs.
 #include "TestFramework.h"
 
-#include "Phisiks/Math/DualQuat.h"
-#include "Phisiks/Math/Integrators.h"
-#include "Phisiks/Math/Rotor.h"
-#include "Phisiks/Math/SDF.h"
+#include "Ogen/Math/DualQuat.h"
+#include "Ogen/Math/Integrators.h"
+#include "Ogen/Math/Rotor.h"
+#include "Ogen/Math/SDF.h"
 
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -12,7 +12,7 @@
 #include <array>
 #include <cmath>
 
-using namespace Phisiks::Math;
+using namespace Ogen::Math;
 
 namespace {
     bool Near(const glm::vec3& a, const glm::vec3& b, float eps) { return glm::length(a - b) <= eps; }

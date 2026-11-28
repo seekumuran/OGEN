@@ -1,14 +1,14 @@
-// Embedded Lua 5.4 scripting (see Phisiks/Script/Script.h). One VM per scene instance; each
+// Embedded Lua 5.4 scripting (see Ogen/Script/Script.h). One VM per scene instance; each
 // Script component's chunk runs with its own _ENV table that falls back to the shared globals.
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Audio/Audio.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Time.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Audio/Audio.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Time.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <lua.hpp>
 
@@ -20,9 +20,9 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::Scripting {
+namespace Ogen::Scripting {
     namespace {
-        constexpr const char* ENTITY_META = "Phisiks.Entity";
+        constexpr const char* ENTITY_META = "OGEN.Entity";
         constexpr double CALL_BUDGET_SECONDS = 0.2;
 
         struct Vm {

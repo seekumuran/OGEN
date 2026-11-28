@@ -1,17 +1,17 @@
-#include "Phisiks/Framework/Gameplay.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Framework/Gameplay.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Core/Log.h"
 #include "framework/PhysicsLayers.h"
 
-#include "Phisiks/Physics/Physics.h"
+#include "Ogen/Physics/Physics.h"
 
 #include <glm/geometric.hpp>
 
 #include <algorithm>
 #include <sstream>
 
-namespace Phisiks {
+namespace Ogen {
     const char* ToString(GameState state) {
         switch (state) {
             case GameState::Booting:      return "Booting";

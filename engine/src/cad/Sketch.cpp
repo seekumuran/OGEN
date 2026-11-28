@@ -1,5 +1,5 @@
-// Sketch geometry, constraints and solver (see Phisiks/Cad/Sketch.h).
-#include "Phisiks/Cad/Sketch.h"
+// Sketch geometry, constraints and solver (see Ogen/Cad/Sketch.h).
+#include "Ogen/Cad/Sketch.h"
 
 #include "CadJson.h"
 
@@ -9,7 +9,7 @@
 #include <map>
 #include <numeric>
 
-namespace Phisiks::Cad {
+namespace Ogen::Cad {
     namespace {
         constexpr double PI = 3.14159265358979323846;
         double Cross(glm::dvec2 a, glm::dvec2 b) { return a.x * b.y - a.y * b.x; }

@@ -1,7 +1,7 @@
 #include "SceneBuilder.h"
-#include "Phisiks/Framework/GameplayComponents.h"
+#include "Ogen/Framework/GameplayComponents.h"
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Samples::SceneBuilder {
     namespace {

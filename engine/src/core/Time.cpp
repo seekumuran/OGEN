@@ -1,9 +1,9 @@
-#include "Phisiks/Core/Time.h"
+#include "Ogen/Core/Time.h"
 
 #include <algorithm>
 #include <chrono>
 
-namespace Phisiks {
+namespace Ogen {
 
     void FixedStepClock::Reset() {
         m_rawDelta = m_delta = m_total = m_accumulator = 0.0;

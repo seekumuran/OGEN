@@ -1,11 +1,11 @@
-// Parametric expressions (see Phisiks/Cad/Expression.h): a recursive-descent parser.
-#include "Phisiks/Cad/Expression.h"
+// Parametric expressions (see Ogen/Cad/Expression.h): a recursive-descent parser.
+#include "Ogen/Cad/Expression.h"
 
 #include <cctype>
 #include <cmath>
 #include <stdexcept>
 
-namespace Phisiks::Cad {
+namespace Ogen::Cad {
     namespace {
         constexpr double PI = 3.14159265358979323846;
         const char* FUNCTIONS[] = { "sqrt", "abs", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan" };

@@ -1,5 +1,5 @@
 #version 460 core
-// GPU XPBD (mirrors Phisiks::Physics::Xpbd::Step, engine/src/physics/Xpbd.cpp). Constraints are
+// GPU XPBD (mirrors Ogen::Physics::Xpbd::Step, engine/src/physics/Xpbd.cpp). Constraints are
 // solved one colour at a time (no two constraints of a colour share a particle).
 //   XPBD_PREDICT   prev = x; v += (gravity + fields) h; x += v h
 //   XPBD_SOLVE     distance / tet-volume constraints [u_first, u_first + u_constraintCount)

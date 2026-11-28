@@ -7,13 +7,13 @@
 // gripper pads) is 0.19 m beyond the flange. This is the classic anthropomorphic arm with a
 // spherical wrist (J4-J6 axes meet at the wrist centre).
 //
-// Forward kinematics composes unit dual quaternions (Phisiks::Math::DualQuat):
+// Forward kinematics composes unit dual quaternions (Ogen::Math::DualQuat):
 //   T_i = T_(i-1) * Trans(p_i - p_(i-1)) * Rot(axis_i, q_i)
 // with p_i / axis_i taken in the zero pose, so frame i maps zero-pose coordinates relative to
 // joint i to the world (the link meshes are modelled exactly that way). Inverse kinematics is
 // damped least squares on the 6 x 6 geometric Jacobian (position + orientation error, angular rows
 // weighted by a 0.4 m lever), clamped to the joint limits.
-#include "Phisiks/Math/DualQuat.h"
+#include "Ogen/Math/DualQuat.h"
 
 #include <glm/gtc/quaternion.hpp>
 #include <glm/vec3.hpp>
@@ -45,15 +45,15 @@ namespace Showcase::Arm {
     constexpr float DEG = 3.14159265f / 180.0f;
 
     struct Pose {
-        Phisiks::Math::DualQuat frames[DOF];   // frame of each joint (after its rotation)
-        Phisiks::Math::DualQuat tool;          // TCP frame (zero pose: axes = world axes; tool axis = +X)
+        Ogen::Math::DualQuat frames[DOF];   // frame of each joint (after its rotation)
+        Ogen::Math::DualQuat tool;          // TCP frame (zero pose: axes = world axes; tool axis = +X)
         glm::vec3 Position(int i) const { return frames[i].Translation(); }
         glm::vec3 TcpPosition() const { return tool.Translation(); }
         glm::quat TcpRotation() const { return tool.Rotation(); }
     };
 
     inline Pose Forward(const Angles& q) {
-        using Phisiks::Math::DualQuat;
+        using Ogen::Math::DualQuat;
         Pose pose;
         DualQuat t = DualQuat::Identity();
         glm::vec3 previous(0.0f);

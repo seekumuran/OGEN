@@ -4,12 +4,12 @@
 #include "P9Scenes.h"
 #include "SandboxScenes.h"
 
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 
-namespace Retro = Phisiks::UI::Retro;
+namespace Retro = Ogen::UI::Retro;
 
 namespace Samples {
     namespace {
@@ -29,7 +29,7 @@ namespace Samples {
         };
     }
 
-    void RegisterAll(Phisiks::SceneManager& scenes) {
+    void RegisterAll(Ogen::SceneManager& scenes) {
         RegisterScenes(scenes);
         RegisterLessonScenes(scenes);
         RegisterP9Scenes(scenes);
@@ -41,8 +41,8 @@ namespace Samples {
         RegisterP9Materials();
     }
 
-    void BrowserPanel(Phisiks::GameContext& ctx) {
-        Phisiks::Scene* scene = ctx.CurrentScene();
+    void BrowserPanel(Ogen::GameContext& ctx) {
+        Ogen::Scene* scene = ctx.CurrentScene();
         const ImVec4 amber(Retro::AMBER[0], Retro::AMBER[1], Retro::AMBER[2], 1.0f);
         if (Retro::BeginPlaylist("##samples", (ImGui::GetTextLineHeight() + 4.0f) * 7.5f)) {
             int n = 1;
@@ -63,7 +63,7 @@ namespace Samples {
         Editor::DrawSettingsPanel(ctx);
     }
 
-    void SamplesMenu(Phisiks::GameContext& ctx) {
+    void SamplesMenu(Ogen::GameContext& ctx) {
         if (!ImGui::BeginMenu("Samples")) return;
         for (const Sample& s : SAMPLES) if (ImGui::MenuItem(s.title, s.tag)) { ClearCaption(); Editor::RequestScene(ctx, s.scene); }
         ImGui::EndMenu();

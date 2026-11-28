@@ -1,10 +1,10 @@
 #include "render/gl/RingBuffer.h"
 #include "render/gl/GLObjects.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Core/Log.h"
 
 #include <algorithm>
 
-namespace Phisiks::Render::GL {
+namespace Ogen::Render::GL {
     void RingBuffer::Create(const std::string& label, size_t bytesPerFrame, int frames) {
         Release();
         m_label = label;

@@ -1,17 +1,17 @@
-#include "Phisiks/Framework/DebugOverlay.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/GameplayComponents.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/UI/ImGuiLayer.h"
+#include "Ogen/Framework/DebugOverlay.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/GameplayComponents.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/UI/ImGuiLayer.h"
 
 #include <cstdio>
 #include <string>
 #include <utility>
 #include <vector>
 
-namespace Phisiks::DebugOverlay {
+namespace Ogen::DebugOverlay {
     namespace {
         constexpr float SCALE = 2.0f;
         const glm::vec4 WHITE{ 1.0f, 1.0f, 1.0f, 1.0f };
@@ -75,7 +75,7 @@ namespace Phisiks::DebugOverlay {
         const Render::ShaderCacheStats shaders = Render::GetShaderCacheStats();
 
         std::vector<Line> lines;
-        lines.push_back({ GREEN, "PHISIKS" });
+        lines.push_back({ GREEN, "OGEN" });
         lines.push_back({ WHITE, Format("FPS %.0f   CPU frame %.1f ms   GPU frame %.1f ms", s.cpuFrameMs > 0 ? 1000.0 / s.cpuFrameMs : 0.0, s.cpuFrameMs, s.gpuFrameMs) });
         lines.push_back({ WHITE, Format("CPU  update %.2f   physics %.2f   render %.2f ms", s.cpuUpdateMs, s.cpuPhysicsMs, s.cpuRenderMs) });
         lines.push_back({ WHITE, Format("Fixed steps: %.0f this frame, %.0f total   Sim time %.1f s", s.fixedStepsThisFrame, double(s.totalFixedSteps), s.simulationTime) });

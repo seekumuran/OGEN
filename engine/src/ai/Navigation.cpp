@@ -1,9 +1,9 @@
 // Navigation grid from static physics geometry, A* + string pulling, crowd steering.
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Time.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Time.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -14,7 +14,7 @@
 #include <functional>
 #include <queue>
 
-namespace Phisiks::AI {
+namespace Ogen::AI {
     namespace {
         bool StaticBody(Physics::BodyId id) {
             const Physics::BodyType t = Physics::GetBodyType(id);

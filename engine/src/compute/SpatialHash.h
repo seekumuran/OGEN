@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace Phisiks::Compute::SpatialHash {
+namespace Ogen::Compute::SpatialHash {
     // Multiplication by the inverse cell size and squared-distance tests are used on both CPU and
     // GPU: they are correctly rounded in GLSL (division and sqrt are not), so results match exactly.
     inline glm::ivec3 Cell(const glm::vec3& p, float cellSize) {

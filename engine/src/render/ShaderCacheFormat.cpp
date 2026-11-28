@@ -7,13 +7,13 @@
 
 #ifdef _WIN32
 #include <process.h>
-#define PHISIKS_GETPID _getpid
+#define OGEN_GETPID _getpid
 #else
 #include <unistd.h>
-#define PHISIKS_GETPID getpid
+#define OGEN_GETPID getpid
 #endif
 
-namespace Phisiks::Render::ShaderCacheFormat {
+namespace Ogen::Render::ShaderCacheFormat {
     namespace {
         template<class T> void Put(std::vector<uint8_t>& out, T value) {
             uint8_t bytes[sizeof(T)];
@@ -102,7 +102,7 @@ namespace Phisiks::Render::ShaderCacheFormat {
         std::error_code ec;
         std::filesystem::create_directories(path.parent_path(), ec);
         std::filesystem::path temp = path;
-        temp += ".tmp" + std::to_string(PHISIKS_GETPID());
+        temp += ".tmp" + std::to_string(OGEN_GETPID());
         {
             std::ofstream file(temp, std::ios::binary | std::ios::trunc);
             if (!file) return false;

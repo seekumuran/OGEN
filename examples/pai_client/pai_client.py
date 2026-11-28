@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Example PAI client: drives the PHISIKS editor through the PHISIKS Agent Interface (docs/PAI.md).
+"""Example PAI client: drives the OGEN editor through the OGEN Agent Interface (docs/PAI.md).
 
 PAI is newline-delimited JSON-RPC 2.0 on the editor's stdin / stdout. This client starts the editor
 itself, so no port is opened and nothing but this process can talk to it. Standard library only.
 
-    python pai_client.py --exe Build/bin/Release/Phisiks.exe            # demo session
+    python pai_client.py --exe Build/bin/Release/Ogen.exe            # demo session
     python pai_client.py --exe ... --check                               # protocol / permission checks (ctest PaiProtocol)
 
 Use PaiClient in your own tool (an agent's tool layer, a script, a test):
@@ -148,7 +148,7 @@ def check(exe):
     # --- read-only session (the default permission set)
     with PaiClient(exe) as pai:
         hello = pai.call("initialize")
-        expect("initialize: protocol", hello["protocol"] == "phisiks-pai" and hello["protocolVersion"] == "1.0", hello)
+        expect("initialize: protocol", hello["protocol"] == "ogen-pai" and hello["protocolVersion"] == "1.0", hello)
         expect("initialize: read only", hello["permissions"] == {"read": True, "write": False, "simulate": False}, hello["permissions"])
         expect("initialize: only granted methods listed", "scene.create" not in hello["methods"] and "scene.list" in hello["methods"])
         manifest = pai.call("pai.describe")
@@ -230,7 +230,7 @@ def check(exe):
 
     # --- CAD parts
     with PaiClient(exe, write=True) as pai:
-        box_doc = {"format": "phisiks-cad", "version": 1, "unit": "mm", "parameters": [{"name": "w", "expression": "30"}],
+        box_doc = {"format": "ogen-cad", "version": 1, "unit": "mm", "parameters": [{"name": "w", "expression": "30"}],
                    "features": [{"id": 1, "type": "box", "name": "Block", "values": {"x": "w", "y": "20", "z": "10"}, "position": [0, 0, 0], "op": "new"}],
                    "nextId": 2}
         part = pai.call("cad.create", name="Block", document=box_doc)
@@ -245,9 +245,9 @@ def check(exe):
         expect("invalid parameter expression refused", error_code(lambda: pai.call("cad.set_parameter", id=part["id"], parameter="w", expression="nope +")) == -32602)
         got = pai.call("cad.get", id=part["id"], document=True)
         expect("the refused expression was not kept", any(p["name"] == "w" and p["expression"] == "45" for p in got["parameters"]), got["parameters"])
-        expect("cad.get returns the document", got["document"].get("format") == "phisiks-cad")
+        expect("cad.get returns the document", got["document"].get("format") == "ogen-cad")
         expect("invalid document refused", error_code(lambda: pai.call("cad.set_document", id=part["id"], document={"format": "x"})) == -32602)
-        expect("future document version refused", error_code(lambda: pai.call("cad.set_document", id=part["id"], document={"format": "phisiks-cad", "version": 99})) == -32602)
+        expect("future document version refused", error_code(lambda: pai.call("cad.set_document", id=part["id"], document={"format": "ogen-cad", "version": 99})) == -32602)
         expect("unknown export format refused", error_code(lambda: pai.call("cad.export", id=part["id"], format="../../evil")) == -32602)
         expect("cad.get of a non-CAD entity", error_code(lambda: pai.call("cad.get", name="Sun")) == -32003)
         pai.call("history.undo")
@@ -260,7 +260,7 @@ def check(exe):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--exe", required=True, help="path to the Phisiks editor executable")
+    parser.add_argument("--exe", required=True, help="path to the OGEN editor executable")
     parser.add_argument("--check", action="store_true", help="run the protocol / permission checks")
     parser.add_argument("--gl41", action="store_true", help="start the editor on the OpenGL 4.1 tier")
     args = parser.parse_args()

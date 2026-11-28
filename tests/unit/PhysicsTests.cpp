@@ -1,17 +1,17 @@
-// Headless Phisiks::Physics tests. Expectations are derived analytically (kinematics, Coulomb
+// Headless Ogen::Physics tests. Expectations are derived analytically (kinematics, Coulomb
 // friction, restitution, geometry) and checked with tolerances that cover the solver's
 // semi-implicit integration error at 240 Hz sub-steps.
 #include "TestFramework.h"
 
-#include "Phisiks/Physics/Physics.h"
+#include "Ogen/Physics/Physics.h"
 
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 
 #include <cmath>
 
-using namespace Phisiks;
-using namespace Phisiks::Physics;
+using namespace Ogen;
+using namespace Ogen::Physics;
 
 namespace {
     constexpr float DT = 1.0f / 60.0f;

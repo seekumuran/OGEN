@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::Render::GL {
+namespace Ogen::Render::GL {
     class RingBuffer {
     public:
         ~RingBuffer() { Release(); }

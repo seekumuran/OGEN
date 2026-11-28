@@ -1,6 +1,8 @@
-# PHISIKS
+# OGEN — Open Geometry Engine
 
-**PHISIKS is a modular, resource-aware 3D engineering visualisation and simulation engine with an integrated editor, CAD modelling capabilities, a reusable C++ SDK and controlled external-agent integration.** It is written in C++20 on OpenGL and runs on modest hardware, including integrated GPUs. It needs no cloud service and contains no AI.
+**OGEN (Open Geometry Engine) is a modular engineering platform: a resource-aware 3D engineering visualisation and simulation engine with an integrated editor, parametric CAD modelling, a reusable C++ SDK and controlled external-agent integration.** It is written in C++20 on OpenGL and runs on modest hardware, including integrated GPUs. It needs no cloud service and contains no AI.
+
+OGEN was called **PHISIKS** before 1.1.0. Code and files from that time keep working: see [Renamed from PHISIKS](#renamed-from-phisiks).
 
 Its strengths:
 
@@ -11,14 +13,14 @@ Its strengths:
 - **Physics and compute with CPU fallback:** PhysX or a built-in solver; particles, cloth, rope, soft bodies and force fields on the GPU or on CPU threads.
 - **An extensible editor** with undo / redo for every edit, separate edit and play modes, and a project asset pipeline with stable asset ids.
 - **Parametric CAD modelling** on an exact B-rep kernel (Open CASCADE): constrained sketches, features driven by parameters, STEP / IGES exchange ([docs/CAD.md](docs/CAD.md)).
-- **An installable SDK:** `find_package(PHISIKS)` from your own CMake project ([SDK.md](SDK.md)).
-- **PAI, the PHISIKS Agent Interface:** a local, permissioned JSON-RPC interface for external tools and agents, off by default ([docs/PAI.md](docs/PAI.md)).
+- **An installable SDK:** `find_package(OGEN)` from your own CMake project ([SDK.md](SDK.md)).
+- **PAI, the OGEN Agent Interface:** a local, permissioned JSON-RPC interface for external tools and agents, off by default ([docs/PAI.md](docs/PAI.md)).
 
-PHISIKS is **not**:
+OGEN is **not**:
 
 - a replacement for a commercial CAD suite: no assemblies with mates, sweeps, lofts, shells, drawings or tolerancing (see [docs/CAD.md](docs/CAD.md));
 - a validated engineering-physics solver: its physics is real-time and game-grade;
-- an AI system: PAI lets an external program you start drive the editor; PHISIKS itself runs no model and calls no service.
+- an AI system: PAI lets an external program you start drive the editor; OGEN itself runs no model and calls no service.
 
 ![platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555) ![licence](https://img.shields.io/badge/licence-MIT-555)
 
@@ -34,23 +36,23 @@ Platform status for 1.1. What was verified, and how, is in [RELEASE_NOTES.md](RE
 
 | Module | What it does |
 |---|---|
-| **Scene** | EnTT entity-component scenes with transform hierarchies; JSON scene files (`phisiks-scene`), loaded with validation and saved atomically |
+| **Scene** | EnTT entity-component scenes with transform hierarchies; JSON scene files (`ogen-scene`), loaded with validation and saved atomically |
 | **Rendering** | forward PBR, shadows, fog, GPU frustum + Hi-Z occlusion culling, MSAA, FSR 1 upscaling, bloom, SSAO, decals, trails, a screen-space fluid pass, CAD edge ink, multiple viewports and offscreen cameras, a binary shader cache, live GLSL hot reload, GPU timers |
 | **Geometry and assets** | OBJ and STL meshes, glTF 2.0 / GLB with skinning, PNG / JPG / TGA / BMP textures (decoded on a worker thread), WAV audio; a project asset database with stable ids, `.meta` sidecars, import, rename / move tracking and missing-asset detection |
-| **CAD** (`PhisiksCad`) | sketches with geometric and dimensional constraints and a numerical solver; a parametric feature history (extrude, revolve, primitives, fillet, chamfer, booleans, patterns, mirror, import); exact B-rep geometry, measurement and STEP / IGES / STL / BREP exchange through Open CASCADE |
+| **CAD** (`OgenCad`) | sketches with geometric and dimensional constraints and a numerical solver; a parametric feature history (extrude, revolve, primitives, fillet, chamfer, booleans, patterns, mirror, import); exact B-rep geometry, measurement and STEP / IGES / STL / BREP exchange through Open CASCADE |
 | **Physics** | rigid bodies, box / sphere / capsule / convex / triangle-mesh / height-field colliders, hinge / ball-and-socket / prismatic / spring-damper joints, a character controller, raycasts. Backends: NVIDIA PhysX 5 (Windows) or a built-in solver (all platforms) |
 | **Compute** | GPU particles with a spatial hash, XPBD cloth / rope / soft bodies, force fields (uniform, radial, vortex, N-body), an SDF visualiser; on OpenGL 4.6 compute or a multi-threaded CPU backend |
 | **World and AI** | terrain with splat maps, instanced foliage, navigation grids, A* path planning, crowd steering |
 | **Scripting and audio** | sandboxed Lua 5.4 with hot reload; a software mixer with 3D positional sound and Doppler |
 | **Simulation infrastructure** | fixed-step simulation, deterministic headless runs, CSV / PNG export, synthetic vision export (RGB, depth, normals, entity ids), a replay ring buffer with timeline scrubbing |
-| **Editor** | the PHISIKS editor (below), also a library (`Phisiks::Editor`) for your own applications |
-| **Agent interface** (`PhisiksPAI`) | JSON-RPC 2.0 over the editor's stdin / stdout with read / write / simulate permissions |
+| **Editor** | the OGEN editor (below), also a library (`Ogen::Editor`) for your own applications |
+| **Agent interface** (`OgenPAI`) | JSON-RPC 2.0 over the editor's stdin / stdout with read / write / simulate permissions |
 
 Two feature tiers: **OpenGL 4.6** (GPU culling and compute) and **OpenGL 4.1** (CPU culling and CPU compute: older GPUs and macOS). `--gl41` forces the 4.1 tier anywhere.
 
 ## The editor
 
-`Phisiks` opens an empty scene in the editor:
+`Ogen` opens an empty scene in the editor:
 
 - **Scene** (left): the hierarchy, with search, drag-to-parent, a context menu and descendant counts.
 - **Inspector** (right): name, transform, mesh and material, light, collider, rigidbody, joints, animation, navigation, scripts, audio, VFX and compute components; add components.
@@ -65,7 +67,7 @@ Two feature tiers: **OpenGL 4.6** (GPU culling and compute) and **OpenGL 4.1** (
 
 Scene files store every component (format 2; version-1 files are migrated). Components holding C++ callbacks can't be stored; File > Save lists them with their counts and writes nothing until you confirm or cancel.
 
-Tab hides every panel. **Help > Controls** lists the shortcuts. The UI scales with the monitor's DPI (override with `PHISIKS_UI_SCALE`).
+Tab hides every panel. **Help > Controls** lists the shortcuts. The UI scales with the monitor's DPI (override with `OGEN_UI_SCALE`).
 
 What undo covers, what play mode preserves and the editor's limits are listed in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
@@ -84,7 +86,7 @@ python3 tools/fetch_deps.py
 cmake --preset linux-release
 cmake --build --preset linux-release
 ctest --preset linux-release
-./Build/bin-linux-release/Release/Phisiks
+./Build/bin-linux-release/Release/Ogen
 ```
 
 Run development builds from the repository root: executables look for `assets/` next to themselves first, then in the working directory.
@@ -95,9 +97,9 @@ The GitHub release contains exactly three archives, built by the `release` workf
 
 | Archive | Built on |
 |---|---|
-| `Phisiks-<version>-win64.zip` | Windows Server 2022, Visual Studio 2022 |
-| `Phisiks-<version>-linux-x86_64.tar.gz` | Ubuntu 22.04, GCC 12 |
-| `Phisiks-<version>-macos-arm64.zip` | macOS 15, Apple Clang |
+| `OGEN-<version>-win64.zip` | Windows Server 2022, Visual Studio 2022 |
+| `OGEN-<version>-linux-x86_64.tar.gz` | Ubuntu 22.04, GCC 12 |
+| `OGEN-<version>-macos-arm64.zip` | macOS 15, Apple Clang |
 
 How to check where an archive came from:
 - Each archive contains `BUILD_INFO.txt`, with the commit, the CI run URL, the compiler, the CMake version and the backends. The workflow refuses to upload an archive whose `BUILD_INFO.txt` doesn't name that run and commit, or whose toolchain isn't a released one.
@@ -105,26 +107,26 @@ How to check where an archive came from:
 
 No locally built package is attached. The PhysX build (Windows) is for building from source: see [BUILD_WINDOWS.md](BUILD_WINDOWS.md).
 
-## Building on PHISIKS
+## Building on OGEN
 
 Install the SDK and use it from any CMake project ([SDK.md](SDK.md) has the details):
 
 ```sh
-cmake --install Build/vs2026 --config Release --component sdk --prefix C:/sdk/phisiks
+cmake --install Build/vs2026 --config Release --component sdk --prefix C:/sdk/ogen
 ```
 
 ```cmake
-find_package(PHISIKS 1.1 CONFIG REQUIRED)               # -DCMAKE_PREFIX_PATH=C:/sdk/phisiks
-target_link_libraries(MyApp PRIVATE Phisiks::Editor)    # or Phisiks::Core, Phisiks::Cad, Phisiks::PAI
-phisiks_copy_runtime(MyApp)                             # Windows: DLLs next to the program
+find_package(OGEN 1.1 CONFIG REQUIRED)               # -DCMAKE_PREFIX_PATH=C:/sdk/ogen
+target_link_libraries(MyApp PRIVATE Ogen::Editor)    # or Ogen::Core, Ogen::Cad, Ogen::PAI
+ogen_copy_runtime(MyApp)                             # Windows: DLLs next to the program
 ```
 
-- **Public API:** the headers under `engine/include/Phisiks/` plus `Editor.h`, `EditorApp.h` and `Pai.h`. The layering check (`tools/check_layering.cmake`, ctest `Layering`) fails the build if a public header, the editor, PAI or an example project includes anything else.
-- **Version:** `Phisiks/Version.h` (`PHISIKS_VERSION_MAJOR / MINOR / PATCH`, `PHISIKS_VERSION_STRING`, `PHISIKS_VERSION`), generated from `project(Phisiks VERSION ...)`.
+- **Public API:** the headers under `engine/include/Ogen/` plus `Editor.h`, `EditorApp.h` and `Pai.h`. The layering check (`tools/check_layering.cmake`, ctest `Layering`) fails the build if a public header, the editor, PAI or an example project includes anything else.
+- **Version:** `Ogen/Version.h` (`OGEN_VERSION_MAJOR / MINOR / PATCH`, `OGEN_VERSION_STRING`, `OGEN_VERSION`), generated from `project(OGEN VERSION ...)`.
 - **Third-party types in the API:** GLM 1.0.1, EnTT 3.11.1 and Dear ImGui 1.93.0. Every other dependency (GLFW, glad, stb, nlohmann/json, miniaudio, Lua, PhysX, Open CASCADE) is private.
 - **Verified:** ctest `SdkConsumer` installs the SDK, copies `examples/sdk_consumer` out of the source tree, builds it against the installed package and runs it (a headless simulation, a parametric CAD part, an asset database).
 
-An application implements `Phisiks::IGame` and runs `Phisiks::Application`, or puts the editor around its scenes with `Editor::Run`; `PhisiksSamples` (`examples/samples`) and `examples/sdk_consumer` are built that way. [PHISIKS_ARCHITECTURE.md](PHISIKS_ARCHITECTURE.md) describes the modules and extension points.
+An application implements `Ogen::IGame` and runs `Ogen::Application`, or puts the editor around its scenes with `Editor::Run`; `OgenSamples` (`examples/samples`) and `examples/sdk_consumer` are built that way. [ARCHITECTURE.md](ARCHITECTURE.md) describes the modules and extension points.
 
 ## Assets
 
@@ -134,10 +136,10 @@ An application implements `Phisiks::IGame` and runs `Phisiks::Application`, or p
 | Animated / skinned models | **glTF 2.0** / **GLB** (`SkinnedModel`) | import, add, assign |
 | Images | **PNG, JPG, TGA, BMP** | import, assign as an entity material's texture |
 | Audio | **WAV** | import, assign to an audio source |
-| CAD | **STEP**, **IGES** (exact geometry), `.phcad` (PHISIKS parametric part) | add or assign as a CAD part (an Import feature keeps the exact geometry); CAD parts export STEP / IGES / STL / BREP / `.phcad` |
-| Scenes, scripts | `phisiks-scene` JSON, Lua | File > Open / Save; assign scripts |
+| CAD | **STEP**, **IGES** (exact geometry), `.ogcad` (OGEN parametric part) | add or assign as a CAD part (an Import feature keeps the exact geometry); CAD parts export STEP / IGES / STL / BREP / `.ogcad` |
+| Scenes, scripts | `ogen-scene` JSON, Lua | File > Open / Save; assign scripts |
 
-A **project** is a folder with `assets/` and `scenes/` (`--project <dir>` or the assets browser). Every asset gets a `.meta` file with a stable id; scenes refer to assets as `asset:<id>/<name>`, so renaming or moving files (in the browser or outside PHISIKS) keeps references working, duplicate imports return the existing asset, missing files are reported, and changed files are reimported. Plain relative paths (`meshes/arm.obj`) still resolve through the search paths: `--assets <dir>`, `assets/` next to the executable, `assets/` in the working directory.
+A **project** is a folder with `assets/` and `scenes/` (`--project <dir>` or the assets browser). Every asset gets a `.meta` file with a stable id; scenes refer to assets as `asset:<id>/<name>`, so renaming or moving files (in the browser or outside OGEN) keeps references working, duplicate imports return the existing asset, missing files are reported, and changed files are reimported. Plain relative paths (`meshes/arm.obj`) still resolve through the search paths: `--assets <dir>`, `assets/` next to the executable, `assets/` in the working directory.
 
 STL is triangles only, in both the mesh and the CAD pipeline: an STL is never an editable parametric model. Limits are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
@@ -147,17 +149,32 @@ These are separate programs built on the engine. They are not part of the editor
 
 | Program | Where | What |
 |---|---|---|
-| `PhisiksSamples` | `examples/samples` | the engine sample scenes (physics, PBR, GPU compute, skinning, VFX, terrain and navigation, joints + Lua) in the editor, with a sample browser |
+| `OgenSamples` | `examples/samples` | the engine sample scenes (physics, PBR, GPU compute, skinning, VFX, terrain and navigation, joints + Lua) in the editor, with a sample browser |
 | `Showcase01_RoboticArm` .. `Showcase04_TurbineCad` | `examples/0N_*` | four standalone demos: a 6-DOF arm with IK, a pool with a floating ball and caustics, a ray-traced Schwarzschild black hole, a turbine assembly with exploded view |
 | `sdk_consumer` | `examples/sdk_consumer` | a minimal application built out of tree against the installed SDK (simulation, assets, a parametric CAD part) |
 | `pai_client.py` | `examples/pai_client` | an example agent-interface client: starts the editor, edits and simulates a scene over PAI |
+
+## Renamed from PHISIKS
+
+OGEN 1.1.0 is the first release under the new name. What changed, and what keeps working:
+
+| Before (PHISIKS) | Now (OGEN) | Still accepted |
+|---|---|---|
+| `Phisiks` editor, `PhisiksSamples` | `Ogen`, `OgenSamples` | — |
+| `namespace Phisiks`, `#include "Phisiks/..."` | `namespace Ogen`, `#include "Ogen/..."` | yes: the SDK ships deprecated forwarding headers `Phisiks/...` and `namespace Phisiks = Ogen` |
+| `find_package(PHISIKS)`, `Phisiks::Core` / `Cad` / `Editor` / `PAI` | `find_package(OGEN)`, `Ogen::...` | yes (deprecated package with alias targets) |
+| `PHISIKS_*` macros and CMake options | `OGEN_*` | `PHISIKS_VERSION*` macros; `-DPHISIKS_*` options (with a deprecation message) |
+| `PHISIKS_*` environment variables | `OGEN_*` | yes |
+| scene files `phisiks-scene`, CAD documents `phisiks-cad` / `.phcad`, `.meta` `phisiks-asset`, `phisiks.project` | `ogen-scene`, `ogen-cad` / `.ogcad`, `ogen-asset`, `ogen.project` | yes: old files load; files are saved with the new ids |
+| PAI protocol id `phisiks-pai` | `ogen-pai` | — (clients read it from `initialize`) |
+| per-user folder `Phisiks` / `phisiks` | `OGEN` / `ogen` | — (logs and the shader cache start fresh) |
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
 | [BUILD_WINDOWS.md](BUILD_WINDOWS.md), [BUILD_LINUX.md](BUILD_LINUX.md), [BUILD_MACOS.md](BUILD_MACOS.md) | toolchains, dependencies, configure / build / test / package commands, tested results |
-| [PHISIKS_ARCHITECTURE.md](PHISIKS_ARCHITECTURE.md) | engine modules, targets, the editor and its extension points, repository layout |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | engine modules, targets, the editor and its extension points, repository layout |
 | [SDK.md](SDK.md) | installing and using the SDK, public API, ownership and errors, versions, redistribution |
 | [docs/CAD.md](docs/CAD.md) | the CAD workspace, kernel decision and licence, features, file format, limits |
 | [docs/PAI.md](docs/PAI.md) | the agent interface: protocol, methods, permissions, security model |

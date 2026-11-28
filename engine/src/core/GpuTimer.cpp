@@ -1,8 +1,8 @@
-#include "Phisiks/Core/Profiler.h"
+#include "Ogen/Core/Profiler.h"
 
 #include <glad/gl.h>
 
-namespace Phisiks {
+namespace Ogen {
 
     GpuTimer& GpuTimer::Get() {
         static GpuTimer timer;

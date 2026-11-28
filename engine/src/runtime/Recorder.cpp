@@ -1,16 +1,16 @@
 #include "runtime/Recorder.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <vector>
 
-namespace Phisiks {
+namespace Ogen {
     namespace {
         void FlipRows(const uint8_t* src, int width, int height, int bytesPerPixel, std::vector<uint8_t>& dst) {
             const size_t row = size_t(width) * bytesPerPixel;

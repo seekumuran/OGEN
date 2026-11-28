@@ -1,28 +1,28 @@
-#include "Phisiks/Runtime/Application.h"
-#include "Phisiks/Core/Events.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Core/Profiler.h"
-#include "Phisiks/Core/Time.h"
-#include "Phisiks/Framework/DebugOverlay.h"
-#include "Phisiks/Platform/Window.h"
-#include "Phisiks/Platform/System.h"
-#include "Phisiks/Core/InputState.h"
-#include "Phisiks/Physics/Physics.h"
+#include "Ogen/Runtime/Application.h"
+#include "Ogen/Core/Events.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Core/Profiler.h"
+#include "Ogen/Core/Time.h"
+#include "Ogen/Framework/DebugOverlay.h"
+#include "Ogen/Platform/Window.h"
+#include "Ogen/Platform/System.h"
+#include "Ogen/Core/InputState.h"
+#include "Ogen/Physics/Physics.h"
 #include "core/CrashHandler.h"
 #include "render/RendererInternal.h"
 #include "runtime/Presentation.h"
 #include "runtime/Recorder.h"
 #include "compute/AdvancedWorld.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Audio/Audio.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/VFX/VFX.h"
-#include "Phisiks/World/Terrain.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Audio/Audio.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/VFX/VFX.h"
+#include "Ogen/World/Terrain.h"
 
-namespace Phisiks {
+namespace Ogen {
     namespace {
         float ZoneMs(const char* name) {
             const ProfileZoneStats* zone = Profiler::Get().GetZone(name);
@@ -140,7 +140,7 @@ namespace Phisiks {
             Profiler::Get().BeginFrame();
             if (m_rendererReady) GpuTimer::Get().BeginFrame();   // collects GPU results that are ready; never waits
             {
-                PHISIKS_PROFILE_SCOPE("Frame");
+                OGEN_PROFILE_SCOPE("Frame");
                 // Time, window events, input latch, audio.
                 Time::Update();
                 if (Platform::HasWindow()) Platform::PollEvents();
@@ -235,7 +235,7 @@ namespace Phisiks {
         Scene* scene = nullptr;
 
         {
-            PHISIKS_PROFILE_SCOPE("Update");
+            OGEN_PROFILE_SCOPE("Update");
             // 1. Input (tests inject synthetic input before it is sampled)
             if (m_harness) m_harness->BeforeInput(m_ctx);
             // The editor UI owns the mouse / keyboard while it is hovered or typed into.
@@ -268,8 +268,8 @@ namespace Phisiks {
         }
 
         {
-            PHISIKS_PROFILE_SCOPE("Physics");
-            // 5. Fixed-rate gameplay interleaved with physics (Phisiks::Time owns the accumulator).
+            OGEN_PROFILE_SCOPE("Physics");
+            // 5. Fixed-rate gameplay interleaved with physics (Ogen::Time owns the accumulator).
             //    Collision/trigger events of this frame's steps stay readable until the next frame.
             Physics::ClearEvents();
             if (scene) scene->SyncPhysicsBodies();       // bodies for new/changed Collider+Rigidbody components
@@ -304,7 +304,7 @@ namespace Phisiks {
         }
 
         {
-            PHISIKS_PROFILE_SCOPE("Update");
+            OGEN_PROFILE_SCOPE("Update");
             // 6. Post-physics: camera, player body, presentation (renderers/lights/camera/audio)
             m_ctx.camera.Update(m_ctx.input, &m_ctx.player, dt, running);
             if (scene) m_ctx.camera.ApplyToScene(*scene);
@@ -318,7 +318,7 @@ namespace Phisiks {
         }
 
         {
-            PHISIKS_PROFILE_SCOPE("Render");
+            OGEN_PROFILE_SCOPE("Render");
             // 7. Debug drawing + overlay, then render (GPU-timed without stalling)
             if (scene && m_rendererReady) VFX::UpdateScene(*scene, running ? dt : 0.0f);   // trails / beams / orbits / decals
             if (m_ctx.physicsDebugDraw) DebugOverlay::DrawPhysicsDebug(m_ctx);

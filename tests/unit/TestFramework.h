@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 
-namespace PhisiksTest {
+namespace OgenTest {
     struct TestCase { const char* name; std::function<void()> fn; };
 
     inline std::vector<TestCase>& Registry() { static std::vector<TestCase> tests; return tests; }
@@ -44,14 +44,14 @@ namespace PhisiksTest {
     }
 }
 
-#define PHISIKS_TEST_CONCAT_INNER(a, b) a##b
-#define PHISIKS_TEST_CONCAT(a, b) PHISIKS_TEST_CONCAT_INNER(a, b)
+#define OGEN_TEST_CONCAT_INNER(a, b) a##b
+#define OGEN_TEST_CONCAT(a, b) OGEN_TEST_CONCAT_INNER(a, b)
 #define TEST_CASE(name)                                                                        \
-    static void PHISIKS_TEST_CONCAT(phisiksTest_, __LINE__)();                                       \
-    static ::PhisiksTest::Registrar PHISIKS_TEST_CONCAT(phisiksTestReg_, __LINE__)(name, PHISIKS_TEST_CONCAT(phisiksTest_, __LINE__)); \
-    static void PHISIKS_TEST_CONCAT(phisiksTest_, __LINE__)()
+    static void OGEN_TEST_CONCAT(ogenTest_, __LINE__)();                                       \
+    static ::OgenTest::Registrar OGEN_TEST_CONCAT(ogenTestReg_, __LINE__)(name, OGEN_TEST_CONCAT(ogenTest_, __LINE__)); \
+    static void OGEN_TEST_CONCAT(ogenTest_, __LINE__)()
 
-#define CHECK(expr) do { if (!(expr)) ::PhisiksTest::ReportFailure(__FILE__, __LINE__, #expr); } while (0)
-#define CHECK_NEAR(a, b, eps) do { const double phisiksA = double(a), phisiksB = double(b);                  \
-    if (!(std::fabs(phisiksA - phisiksB) <= double(eps)))                                                     \
-        ::PhisiksTest::ReportFailure(__FILE__, __LINE__, std::string(#a " ~= " #b "  (") + std::to_string(phisiksA) + " vs " + std::to_string(phisiksB) + ")"); } while (0)
+#define CHECK(expr) do { if (!(expr)) ::OgenTest::ReportFailure(__FILE__, __LINE__, #expr); } while (0)
+#define CHECK_NEAR(a, b, eps) do { const double ogenA = double(a), ogenB = double(b);                  \
+    if (!(std::fabs(ogenA - ogenB) <= double(eps)))                                                     \
+        ::OgenTest::ReportFailure(__FILE__, __LINE__, std::string(#a " ~= " #b "  (") + std::to_string(ogenA) + " vs " + std::to_string(ogenB) + ")"); } while (0)

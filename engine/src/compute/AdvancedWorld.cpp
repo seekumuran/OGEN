@@ -8,10 +8,10 @@
 #include "compute/AdvancedWorld.h"
 #include "compute/SpatialHash.h"
 #include "compute/ThreadPool.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Scene/Scene.h"
 #include "render/RendererInternal.h"
 #include "render/ShaderPrograms.h"
 #include "render/gl/GLObjects.h"
@@ -28,14 +28,14 @@
 #include <memory>
 #include <unordered_map>
 
-namespace Phisiks { namespace Shaders = Render::Shaders; }
+namespace Ogen { namespace Shaders = Render::Shaders; }
 
 namespace {
     uint64_t g_dispatches = 0;   // compute dispatches issued by the GPU physics (cost / regression metric)
     void CountedDispatch(GLuint x, GLuint y, GLuint z) { glDispatchCompute(x, y, z); ++g_dispatches; }
 }
 
-namespace Phisiks::Advanced {
+namespace Ogen::Advanced {
     namespace {
         using namespace Physics;
         using namespace Physics::Advanced;
@@ -756,8 +756,8 @@ namespace Phisiks::Advanced {
         if (g) return true;
         g = std::make_unique<State>();
         g->render = Render::Internal::IsInitialized();
-        // PHISIKS_CPU_COMPUTE=1 forces the CPU backend on the 4.6 tier too (comparisons, debugging).
-        const char* force = std::getenv("PHISIKS_CPU_COMPUTE");
+        // OGEN_CPU_COMPUTE=1 forces the CPU backend on the 4.6 tier too (comparisons, debugging).
+        const char* force = (std::getenv("OGEN_CPU_COMPUTE") ? std::getenv("OGEN_CPU_COMPUTE") : std::getenv("PHISIKS_CPU_COMPUTE"));
         g->cpu = !g->render || Render::GL::Compat() || (force && *force == '1');
         if (g->cpu) {
             Log::Info() << "Advanced physics: CPU backend (" << Compute::ThreadPool::Get().Workers() + 1 << " threads)"
@@ -922,8 +922,8 @@ namespace Phisiks::Advanced {
 }
 
 // ====================================================================== public API
-namespace Phisiks::Physics::Advanced {
-    namespace W = Phisiks::Advanced;
+namespace Ogen::Physics::Advanced {
+    namespace W = Ogen::Advanced;
 
     void ResetSimulations() { if (W::Available()) W::Clear(); }
 

@@ -12,9 +12,9 @@
 #include "Showcase.h"
 #include "ShowcaseTest.h"
 
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Render/RenderStats.h"
-#include "Phisiks/UI/RetroDeck.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Render/RenderStats.h"
+#include "Ogen/UI/RetroDeck.h"
 
 #include <imgui.h>
 
@@ -26,8 +26,8 @@
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
-namespace Retro = Phisiks::UI::Retro;
+using namespace Ogen;
+namespace Retro = Ogen::UI::Retro;
 
 namespace Showcase {
     namespace {

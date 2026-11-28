@@ -5,7 +5,7 @@
 //   - n-body cluster of rigid spheres attracting each other
 //   - XPBD cloth curtain (pinned), cloth draped over a sphere, rope, soft box
 //   - raymarched smooth-CSG SDF sculpture
-#include "Phisiks/Scene/Scene.h"
+#include "Ogen/Scene/Scene.h"
 
 #include <glm/vec3.hpp>
 
@@ -27,15 +27,15 @@ namespace Samples {
         inline constexpr float PARTICLE_RADIUS = 0.045f;
     }
 
-    class FieldLabScene : public Phisiks::Scene {
+    class FieldLabScene : public Ogen::Scene {
     public:
         FieldLabScene() : Scene("FieldLab") {}
-        void OnEnter(Phisiks::GameContext& ctx) override;
-        void OnExit(Phisiks::GameContext& ctx) override;
-        void Update(Phisiks::GameContext& ctx, float deltaTime) override;
-        void DrawUI(Phisiks::GameContext& ctx) override;
+        void OnEnter(Ogen::GameContext& ctx) override;
+        void OnExit(Ogen::GameContext& ctx) override;
+        void Update(Ogen::GameContext& ctx, float deltaTime) override;
+        void DrawUI(Ogen::GameContext& ctx) override;
         // Restores the scene's SDF sculpture (tests temporarily replace it).
-        static void ApplySdfSculpture(Phisiks::Scene& scene);
+        static void ApplySdfSculpture(Ogen::Scene& scene);
     private:
         bool m_launched = false;
     };

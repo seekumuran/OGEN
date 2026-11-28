@@ -1,8 +1,8 @@
 #pragma once
 // Engine-private scene components and presentation backends.
 
-#include "Phisiks/Render/RenderStats.h"
-#include "Phisiks/Scene/Components.h"
+#include "Ogen/Render/RenderStats.h"
+#include "Ogen/Scene/Components.h"
 
 #include <entt.hpp>
 #include <glm/mat4x4.hpp>
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::SceneInternal {
+namespace Ogen::SceneInternal {
 
     struct Hierarchy {
         entt::entity parent = entt::null;

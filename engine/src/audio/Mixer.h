@@ -17,7 +17,7 @@
 #include <mutex>
 #include <vector>
 
-namespace Phisiks::Audio {
+namespace Ogen::Audio {
     struct SpatialVoiceState {
         float gainLeft = 0.0f, gainRight = 0.0f;   // equal-power pan x distance gain (x voice volume x master)
         float distanceGain = 0.0f;

@@ -8,7 +8,7 @@
 #include <cfloat>
 #include <cmath>
 
-namespace Phisiks::Physics::Native {
+namespace Ogen::Physics::Native {
     namespace {
         float Dot(const glm::vec3& a, const glm::vec3& b) { return glm::dot(a, b); }
         float Length2(const glm::vec3& v) { return glm::dot(v, v); }

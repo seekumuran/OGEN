@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Phisiks::Audio {
+namespace Ogen::Audio {
     void Mixer::SetOutputRate(uint32_t rate) {
         std::lock_guard<std::mutex> lock(m_mutex);
         const double ratio = double(m_outputRate) / double(std::max(rate, 1u));

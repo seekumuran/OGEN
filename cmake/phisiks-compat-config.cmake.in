@@ -1,0 +1,25 @@
+# Deprecated package name. OGEN (Open Geometry Engine) was called PHISIKS before 1.1.0.
+#
+#   find_package(PHISIKS 1.1 CONFIG REQUIRED)    # still works: loads the OGEN package and adds
+#   target_link_libraries(MyApp PRIVATE Phisiks::Editor)   # Phisiks::Core / Cad / Editor / PAI aliases
+#
+# New code: find_package(OGEN) and Ogen::Core / Ogen::Cad / Ogen::Editor / Ogen::PAI (SDK.md).
+include(CMakeFindDependencyMacro)
+find_dependency(OGEN @PROJECT_VERSION@ CONFIG PATHS "${CMAKE_CURRENT_LIST_DIR}/../ogen" NO_DEFAULT_PATH)
+
+foreach(_ogen_target Core Cad Editor PAI)
+    if(TARGET Ogen::${_ogen_target} AND NOT TARGET Phisiks::${_ogen_target})
+        add_library(Phisiks::${_ogen_target} INTERFACE IMPORTED)
+        set_target_properties(Phisiks::${_ogen_target} PROPERTIES INTERFACE_LINK_LIBRARIES Ogen::${_ogen_target})
+    endif()
+endforeach()
+unset(_ogen_target)
+
+set(PHISIKS_VERSION "${OGEN_VERSION}")
+set(PHISIKS_PHYSICS_BACKEND "${OGEN_PHYSICS_BACKEND}")
+set(PHISIKS_CAD_KERNEL "${OGEN_CAD_KERNEL}")
+set(PHISIKS_ROOT_DIR "${OGEN_ROOT_DIR}")
+set(PHISIKS_RUNTIME_DLLS "${OGEN_RUNTIME_DLLS}")
+function(phisiks_copy_runtime target)
+    ogen_copy_runtime(${target})
+endfunction()

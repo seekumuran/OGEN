@@ -1,20 +1,20 @@
-// PHISIKS editor panels: scene hierarchy, inspector, settings, console / telemetry / timeline dock.
+// OGEN editor panels: scene hierarchy, inspector, settings, console / telemetry / timeline dock.
 #include "EditorInternal.h"
 
-#include "Phisiks/AI/Navigation.h"
-#include "Phisiks/Animation/Animation.h"
-#include "Phisiks/Audio/Audio.h"
-#include "Phisiks/Core/Log.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Platform/System.h"
-#include "Phisiks/Render/Renderer.h"
-#include "Phisiks/Script/Script.h"
-#include "Phisiks/UI/ImGuiLayer.h"
-#include "Phisiks/UI/RetroDeck.h"
-#include "Phisiks/VFX/VFX.h"
-#include "Phisiks/World/Terrain.h"
+#include "Ogen/AI/Navigation.h"
+#include "Ogen/Animation/Animation.h"
+#include "Ogen/Audio/Audio.h"
+#include "Ogen/Core/Log.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Platform/System.h"
+#include "Ogen/Render/Renderer.h"
+#include "Ogen/Script/Script.h"
+#include "Ogen/UI/ImGuiLayer.h"
+#include "Ogen/UI/RetroDeck.h"
+#include "Ogen/VFX/VFX.h"
+#include "Ogen/World/Terrain.h"
 
 #include <imgui.h>
 
@@ -31,8 +31,8 @@
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
-namespace Retro = Phisiks::UI::Retro;
+using namespace Ogen;
+namespace Retro = Ogen::UI::Retro;
 
 namespace Editor::Internal {
     namespace {
@@ -98,12 +98,12 @@ namespace Editor::Internal {
 
         void DragDropTarget(GameContext& ctx, Entity e) {
             if (!ImGui::BeginDragDropTarget()) return;
-            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("PHISIKS_ASSET")) {   // from the ASSETS tab
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("OGEN_ASSET")) {   // from the ASSETS tab
                 uint64_t guid = 0;
                 std::memcpy(&guid, payload->Data, sizeof(guid));
                 AssignAsset(ctx, e, guid);
             }
-            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("PHISIKS_ENTITY")) {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("OGEN_ENTITY")) {
                 const uint32_t id = *static_cast<const uint32_t*>(payload->Data);
                 if (Entity child = e.GetScene()->FromId(id); child && !(child == e)) {
                     if (child.SetParent(e, true)) NoteEdit();
@@ -127,7 +127,7 @@ namespace Editor::Internal {
             if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) Select(e.Id() + 1);
             if (ImGui::BeginDragDropSource()) {
                 const uint32_t id = e.Id();
-                ImGui::SetDragDropPayload("PHISIKS_ENTITY", &id, sizeof(id));
+                ImGui::SetDragDropPayload("OGEN_ENTITY", &id, sizeof(id));
                 ImGui::Text("Parent '%s' to ...", e.GetName().c_str());
                 ImGui::EndDragDropSource();
             }
@@ -353,7 +353,7 @@ namespace Editor::Internal {
                 // drop here to unparent
                 ImGui::Dummy(ImVec2(ImGui::GetContentRegionAvail().x, std::max(ImGui::GetContentRegionAvail().y, 20.0f)));
                 if (ImGui::BeginDragDropTarget()) {
-                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("PHISIKS_ENTITY")) {
+                    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("OGEN_ENTITY")) {
                         if (Entity child = scene.FromId(*static_cast<const uint32_t*>(payload->Data))) { child.ClearParent(true); NoteEdit(); }
                     }
                     ImGui::EndDragDropTarget();

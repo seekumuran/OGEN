@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace Phisiks::Audio {
+namespace Ogen::Audio {
     struct ClipData {
         uint32_t sampleRate = 0;
         uint16_t channels = 0;

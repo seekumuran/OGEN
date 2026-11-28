@@ -1,11 +1,11 @@
 #pragma once
-// PAI, the PHISIKS Agent Interface: a controlled, local interface through which an external program
-// (an AI agent, a script, a test tool) inspects and edits the scene open in the PHISIKS editor and
-// runs its simulation. PHISIKS contains no AI and needs no network: the client is a separate
-// process the user starts and connects (library PhisiksPAI; protocol in docs/PAI.md).
+// PAI, the OGEN Agent Interface: a controlled, local interface through which an external program
+// (an AI agent, a script, a test tool) inspects and edits the scene open in the OGEN editor and
+// runs its simulation. OGEN contains no AI and needs no network: the client is a separate
+// process the user starts and connects (library OgenPAI; protocol in docs/PAI.md).
 //
 // Protocol: JSON-RPC 2.0, one message per line (UTF-8, newline-delimited). Transport: the editor
-// process's standard input / output (`Phisiks --pai`); the engine log moves to stderr. There is no
+// process's standard input / output (`OGEN --pai`); the engine log moves to stderr. There is no
 // network listener. Disabled unless the user starts the editor with --pai.
 //
 // Permissions (chosen by the user on the command line, fixed for the session):
@@ -22,10 +22,10 @@
 #include <cstdint>
 #include <string>
 
-namespace Phisiks { struct GameContext; }
+namespace Ogen { struct GameContext; }
 
 namespace Pai {
-    inline constexpr const char* PROTOCOL = "phisiks-pai";
+    inline constexpr const char* PROTOCOL = "ogen-pai";
     inline constexpr const char* PROTOCOL_VERSION = "1.0";
 
     struct Permissions {
@@ -53,7 +53,7 @@ namespace Pai {
     public:
         explicit Dispatcher(Permissions permissions = {}, Limits limits = {});
         // One JSON-RPC request (or a batch array) -> the response text ("" for notifications).
-        std::string Handle(Phisiks::GameContext& ctx, const std::string& request);
+        std::string Handle(Ogen::GameContext& ctx, const std::string& request);
         // The capability manifest: every method with its parameters, permission and description.
         std::string Manifest() const;
         const Permissions& GetPermissions() const { return m_permissions; }

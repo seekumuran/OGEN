@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Phisiks::Render::RenderMath {
+namespace Ogen::Render::RenderMath {
 
     // ====================================================================== primitives
     MeshData MakeCube() {

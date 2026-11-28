@@ -17,7 +17,7 @@
 #include <unistd.h>
 #endif
 
-namespace Phisiks::Platform::Paths {
+namespace Ogen::Platform::Paths {
     namespace fs = std::filesystem;
 
     fs::path ExecutableDirectory() {
@@ -47,12 +47,12 @@ namespace Phisiks::Platform::Paths {
             return v ? std::string(v) : std::string();
         };
 #if defined(_WIN32)
-        if (const std::string local = env("LOCALAPPDATA"); !local.empty()) return fs::path(local) / "Phisiks";
+        if (const std::string local = env("LOCALAPPDATA"); !local.empty()) return fs::path(local) / "OGEN";
 #elif defined(__APPLE__)
-        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / "Library" / "Caches" / "Phisiks";
+        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / "Library" / "Caches" / "OGEN";
 #else
-        if (const std::string xdg = env("XDG_CACHE_HOME"); !xdg.empty()) return fs::path(xdg) / "phisiks";
-        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / ".cache" / "phisiks";
+        if (const std::string xdg = env("XDG_CACHE_HOME"); !xdg.empty()) return fs::path(xdg) / "ogen";
+        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / ".cache" / "ogen";
 #endif
         return {};
     }
@@ -63,12 +63,12 @@ namespace Phisiks::Platform::Paths {
             return v ? std::string(v) : std::string();
         };
 #if defined(_WIN32)
-        if (const std::string local = env("LOCALAPPDATA"); !local.empty()) return fs::path(local) / "Phisiks";
+        if (const std::string local = env("LOCALAPPDATA"); !local.empty()) return fs::path(local) / "OGEN";
 #elif defined(__APPLE__)
-        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / "Library" / "Application Support" / "Phisiks";
+        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / "Library" / "Application Support" / "OGEN";
 #else
-        if (const std::string xdg = env("XDG_DATA_HOME"); !xdg.empty()) return fs::path(xdg) / "phisiks";
-        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / ".local" / "share" / "phisiks";
+        if (const std::string xdg = env("XDG_DATA_HOME"); !xdg.empty()) return fs::path(xdg) / "ogen";
+        if (const std::string home = env("HOME"); !home.empty()) return fs::path(home) / ".local" / "share" / "ogen";
 #endif
         return {};
     }

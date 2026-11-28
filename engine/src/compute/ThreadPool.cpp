@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 
-namespace Phisiks::Compute {
+namespace Ogen::Compute {
     ThreadPool& ThreadPool::Get() {
         static ThreadPool pool(std::max<size_t>(1, std::thread::hardware_concurrency() > 1 ? std::thread::hardware_concurrency() - 1 : 1));
         return pool;

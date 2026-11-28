@@ -1,9 +1,9 @@
-// Phisiks::Audio: clip cache + mixer + output device. Device backends (chosen at build time):
+// Ogen::Audio: clip cache + mixer + output device. Device backends (chosen at build time):
 //   WASAPI     Windows default, event-driven shared mode (written against the Windows Core Audio docs)
 //   miniaudio  macOS / Linux (CoreAudio, PulseAudio, ALSA, JACK), optional on Windows; audio/MiniaudioDevice.cpp
-#include "Phisiks/Audio/Audio.h"
-#include "Phisiks/Assets/Assets.h"
-#include "Phisiks/Core/Log.h"
+#include "Ogen/Audio/Audio.h"
+#include "Ogen/Assets/Assets.h"
+#include "Ogen/Core/Log.h"
 #include "audio/Mixer.h"
 
 #include <atomic>
@@ -12,10 +12,10 @@
 #include <thread>
 #include <unordered_map>
 
-#if defined(PHISIKS_AUDIO_MINIAUDIO)
+#if defined(OGEN_AUDIO_MINIAUDIO)
 #include "audio/MiniaudioDevice.h"
 #elif defined(_WIN32)
-#define PHISIKS_AUDIO_WASAPI 1
+#define OGEN_AUDIO_WASAPI 1
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -25,11 +25,11 @@
 #include <mmdeviceapi.h>
 #endif
 
-namespace Phisiks::Audio {
+namespace Ogen::Audio {
     namespace {
-#if defined(PHISIKS_AUDIO_MINIAUDIO)
+#if defined(OGEN_AUDIO_MINIAUDIO)
         using Device = MiniaudioDevice;
-#elif defined(PHISIKS_AUDIO_WASAPI)
+#elif defined(OGEN_AUDIO_WASAPI)
         // KSDATAFORMAT_SUBTYPE_IEEE_FLOAT, spelled out to avoid linking ksuser.
         const GUID SUBTYPE_IEEE_FLOAT = { 0x00000003, 0x0000, 0x0010, { 0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71 } };
 

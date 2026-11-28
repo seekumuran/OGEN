@@ -1,15 +1,15 @@
-// Headless unit tests for Phisiks::Core (no window, no GPU).
+// Headless unit tests for Ogen::Core (no window, no GPU).
 #include "TestFramework.h"
 
-#include "Phisiks/Core/Events.h"
-#include "Phisiks/Core/InputState.h"
-#include "Phisiks/Core/Profiler.h"
-#include "Phisiks/Core/Time.h"
+#include "Ogen/Core/Events.h"
+#include "Ogen/Core/InputState.h"
+#include "Ogen/Core/Profiler.h"
+#include "Ogen/Core/Time.h"
 
 #include <string>
 #include <vector>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 // ---------------------------------------------------------------------------------- FixedStepClock
 TEST_CASE("Clock: first tick is exactly one fixed step") {
@@ -238,7 +238,7 @@ TEST_CASE("Profiler: scoped zone measures elapsed time") {
     profiler.Clear();
     profiler.BeginFrame();
     {
-        PHISIKS_PROFILE_SCOPE("Busy");
+        OGEN_PROFILE_SCOPE("Busy");
         const double start = Time::NowSeconds();
         while (Time::NowSeconds() - start < 0.005) {}
     }

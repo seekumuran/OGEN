@@ -1,20 +1,20 @@
-// CAD (PhisiksCad): sketch constraints and solver, degrees of freedom, conflicts, profiles,
+// CAD (OgenCad): sketch constraints and solver, degrees of freedom, conflicts, profiles,
 // expressions and parameters, the parametric document (features, regeneration, dependencies,
 // persistence) and the Open CASCADE kernel (solids, booleans, fillets, patterns, measurement,
-// STEP / IGES / STL exchange, units). Kernel tests are skipped when PHISIKS is built without one.
+// STEP / IGES / STL exchange, units). Kernel tests are skipped when OGEN is built without one.
 #include "TestFramework.h"
 
-#include "Phisiks/Cad/Document.h"
-#include "Phisiks/Cad/Expression.h"
-#include "Phisiks/Cad/Kernel.h"
-#include "Phisiks/Cad/Sketch.h"
+#include "Ogen/Cad/Document.h"
+#include "Ogen/Cad/Expression.h"
+#include "Ogen/Cad/Kernel.h"
+#include "Ogen/Cad/Sketch.h"
 
 #include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 
-using namespace Phisiks::Cad;
+using namespace Ogen::Cad;
 namespace fs = std::filesystem;
 
 namespace {
@@ -22,7 +22,7 @@ namespace {
     struct TempDir {
         fs::path path;
         TempDir() {
-            path = fs::temp_directory_path() / ("phisiks_cad_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+            path = fs::temp_directory_path() / ("ogen_cad_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
             fs::create_directories(path);
         }
         ~TempDir() { std::error_code ec; fs::remove_all(path, ec); }
@@ -275,11 +275,11 @@ TEST_CASE("CAD document: dependencies, ordering, removal, persistence") {
     CHECK(back.ToJson() == d.ToJson());
     // rejected documents
     Document bad;
-    CHECK(!Document::FromJson(R"({"format":"phisiks-cad","version":99,"features":[]})", bad, &error));
+    CHECK(!Document::FromJson(R"({"format":"ogen-cad","version":99,"features":[]})", bad, &error));
     CHECK(error.find("version") != std::string::npos);
     CHECK(!Document::FromJson(R"({"format":"something-else","version":1})", bad, &error));
-    CHECK(!Document::FromJson(R"({"format":"phisiks-cad","version":1,"features":[{"id":2,"type":"extrude","sketch":7}]})", bad, &error));
-    CHECK(!Document::FromJson(R"({"format":"phisiks-cad","version":1,"features":[{"id":1,"type":"warp"}]})", bad, &error));
+    CHECK(!Document::FromJson(R"({"format":"ogen-cad","version":1,"features":[{"id":2,"type":"extrude","sketch":7}]})", bad, &error));
+    CHECK(!Document::FromJson(R"({"format":"ogen-cad","version":1,"features":[{"id":1,"type":"warp"}]})", bad, &error));
 }
 
 // ============================================================================ kernel + regeneration
@@ -543,37 +543,42 @@ TEST_CASE("CAD kernel: measurement, tessellation, STEP / IGES / STL / BREP excha
 }
 
 // ============================================================================ scene component
-#include "Phisiks/Scene/Scene.h"
-#include "Phisiks/Scene/SceneSerializer.h"
+#include "Ogen/Scene/Scene.h"
+#include "Ogen/Scene/SceneSerializer.h"
 
 TEST_CASE("CAD: cadModel component in scene files (document as an object, validated, revision)") {
-    Phisiks::Scene scene("cad");
-    Phisiks::Entity e = scene.CreateEntity("Part");
+    Ogen::Scene scene("cad");
+    Ogen::Entity e = scene.CreateEntity("Part");
     Document d;
     d.SetParameter("w", "12");
     Feature box; box.type = FeatureType::Box; box.values = { { "x", "w" }, { "y", "2" }, { "z", "3" } };
     d.AddFeature(box);
-    Phisiks::CadModel cad;
+    Ogen::CadModel cad;
     cad.document = d.ToJson();
-    e.Add<Phisiks::CadModel>(cad);
-    const std::string json = Phisiks::SceneSerializer::ToJson(scene);
-    CHECK(json.find("\"cadModel\"") != std::string::npos && json.find("\"phisiks-cad\"") != std::string::npos && json.find("\\\"format") == std::string::npos);   // an object, not an escaped string
-    Phisiks::Scene back("cad");
-    CHECK(Phisiks::SceneSerializer::FromJson(back, json));
-    Phisiks::Entity b = back.FindByGuid(e.GetGuid());
-    CHECK(b && b.Has<Phisiks::CadModel>());
+    e.Add<Ogen::CadModel>(cad);
+    const std::string json = Ogen::SceneSerializer::ToJson(scene);
+    CHECK(json.find("\"cadModel\"") != std::string::npos && json.find("\"ogen-cad\"") != std::string::npos && json.find("\\\"format") == std::string::npos);   // an object, not an escaped string
+    Ogen::Scene back("cad");
+    CHECK(Ogen::SceneSerializer::FromJson(back, json));
+    Ogen::Entity b = back.FindByGuid(e.GetGuid());
+    CHECK(b && b.Has<Ogen::CadModel>());
     Document reread;
-    CHECK(b && Document::FromJson(b.Get<Phisiks::CadModel>().document, reread));
+    CHECK(b && Document::FromJson(b.Get<Ogen::CadModel>().document, reread));
     CHECK(reread.ToJson() == d.ToJson());
     // a changed document bumps the revision (the editor rebuilds); an equal one does not
-    const uint64_t rev = b.Get<Phisiks::CadModel>().revision;
-    CHECK(Phisiks::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":" + d.ToJson() + "}"));
-    CHECK(b.Get<Phisiks::CadModel>().revision == rev);
+    const uint64_t rev = b.Get<Ogen::CadModel>().revision;
+    CHECK(Ogen::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":" + d.ToJson() + "}"));
+    CHECK(b.Get<Ogen::CadModel>().revision == rev);
     d.SetParameter("w", "20");
-    CHECK(Phisiks::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":" + d.ToJson() + "}"));
-    CHECK(b.Get<Phisiks::CadModel>().revision == rev + 1);
+    CHECK(Ogen::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":" + d.ToJson() + "}"));
+    CHECK(b.Get<Ogen::CadModel>().revision == rev + 1);
     std::string error;
-    CHECK(!Phisiks::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":{\"format\":\"other\"}}", &error));
-    CHECK(!Phisiks::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":\"text\"}", &error));
-    CHECK(Phisiks::CadModel::MeshName(0x1234) == "cad:0000000000001234");
+    CHECK(!Ogen::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":{\"format\":\"other\"}}", &error));
+    CHECK(!Ogen::SceneSerializer::SetComponentJson(b, "cadModel", "{\"document\":\"text\"}", &error));
+    CHECK(Ogen::CadModel::MeshNameFor(0x1234) == "cad:0000000000001234");
+    // a linked part: the source is stored, and changing it bumps the revision
+    const uint64_t before = b.Get<Ogen::CadModel>().revision;
+    CHECK(Ogen::SceneSerializer::SetComponentJson(b, "cadModel", R"({"source":"asset:00000000000000aa/valve.ogcad"})"));
+    CHECK(b.Get<Ogen::CadModel>().source == "asset:00000000000000aa/valve.ogcad" && b.Get<Ogen::CadModel>().revision == before + 1);
+    CHECK(Ogen::SceneSerializer::ComponentToJson(b, "cadModel").find("valve.ogcad") != std::string::npos);
 }

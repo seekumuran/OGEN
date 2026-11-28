@@ -1,13 +1,13 @@
 #include "LessonScenes.h"
 #include "SceneBuilder.h"
 #include "P9Scenes.h"
-#include "Phisiks/Framework/GameContext.h"
-#include "Phisiks/Framework/SceneManager.h"
-#include "Phisiks/Math/Integrators.h"
-#include "Phisiks/Math/Rotor.h"
-#include "Phisiks/Physics/Advanced.h"
-#include "Phisiks/Physics/Physics.h"
-#include "Phisiks/Render/Renderer.h"
+#include "Ogen/Framework/GameContext.h"
+#include "Ogen/Framework/SceneManager.h"
+#include "Ogen/Math/Integrators.h"
+#include "Ogen/Math/Rotor.h"
+#include "Ogen/Physics/Advanced.h"
+#include "Ogen/Physics/Physics.h"
+#include "Ogen/Render/Renderer.h"
 
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -17,7 +17,7 @@
 #include <memory>
 #include <string>
 
-using namespace Phisiks;
+using namespace Ogen;
 
 namespace Samples {
     namespace {
