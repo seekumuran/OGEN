@@ -738,11 +738,11 @@ namespace Editor {
             const fs::path dir = fs::path(ProjectDirectory()) / "assets" / "exports";
             std::error_code ec;
             fs::create_directories(dir, ec);
-            const std::string ext = format == "iges" ? "igs" : format == "phcad" ? "phcad" : format;
+            const std::string ext = format == "iges" ? "igs" : format == "phcad" ? "ogcad" : format;   // "phcad": the pre-1.1 name of "ogcad"
             const fs::path file = dir / (stem + "." + ext);
             std::string error;
             bool ok;
-            if (format == "phcad") {
+            if (format == "ogcad" || format == "phcad") {
                 std::ofstream out(file, std::ios::binary);
                 out << part.doc.ToJson(true);
                 ok = bool(out);
@@ -853,7 +853,7 @@ namespace Editor {
         CadModel& cad = e.Get<CadModel>();
         Part& part = g_parts[e.GetGuid()];
         if (part.revision != cad.revision || cad.builtRevision != cad.revision) Build(e, cad, part);
-        if (format != "step" && format != "iges" && format != "stl" && format != "brep" && format != "phcad") { if (status) *status = "format must be step, iges, stl, brep or phcad"; return false; }
+        if (format != "step" && format != "iges" && format != "stl" && format != "brep" && format != "ogcad" && format != "phcad") { if (status) *status = "format must be step, iges, stl, brep or ogcad"; return false; }
         return ExportPart(e, part, format, path, status);
     }
 
@@ -1018,7 +1018,7 @@ namespace Editor {
             ImGui::SeparatorText("inspect");
             Inspection(*part);
             ImGui::SeparatorText("export to project assets/exports");
-            const char* formats[] = { "step", "iges", "stl", "brep", "phcad" };
+            const char* formats[] = { "step", "iges", "stl", "brep", "ogcad" };
             const float fw = (ImGui::GetContentRegionAvail().x - 4 * ImGui::GetStyle().ItemSpacing.x) / 5.0f;
             for (int i = 0; i < 5; ++i) {
                 if (i) ImGui::SameLine();

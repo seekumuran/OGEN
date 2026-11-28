@@ -56,7 +56,8 @@ namespace Ogen::DebugOverlay {
             Centered(label, center + glm::vec2(0.0f, 40.0f), YELLOW, SCALE);
         }
 
-        if (ctx.state == GameState::Paused) {
+        // With the editor panels up, paused is edit mode (shown in the toolbar), not a game pause menu.
+        if (ctx.state == GameState::Paused && !UI::PanelsVisible()) {
             Centered("PAUSED  -  ESC resume   Q quit", center - glm::vec2(0.0f, 80.0f), YELLOW, SCALE * 1.5f);
         }
 

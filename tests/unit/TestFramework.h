@@ -37,9 +37,11 @@ namespace OgenTest {
             catch (const std::exception& e) { ReportFailure(__FILE__, __LINE__, std::string("exception: ") + e.what()); }
             catch (...) { ReportFailure(__FILE__, __LINE__, "unknown exception"); }
             std::printf("[%s] %s\n", CurrentFailures() ? "FAIL" : " OK ", test.name);
+            std::fflush(stdout);   // a crash in a later test must not lose this line (redirected output is buffered)
             if (CurrentFailures()) ++failedCases;
         }
         std::printf("\n%d test case(s), %d failed\n", ran, failedCases);
+        std::fflush(stdout);
         return failedCases;
     }
 }

@@ -2759,19 +2759,19 @@ namespace Ogen {
                     Expect("stop: the authored part is unchanged", e && e.Get<CadModel>().document == before && std::fabs(report(e).volume - m_scratch[1]) < 1e-3, status);
                     std::string path;
                     const bool exported = Editor::ExportCadPart(e, "step", &path, &status);
-                    const bool exportedDoc = Editor::ExportCadPart(e, "phcad", nullptr, &status);
+                    const bool exportedDoc = Editor::ExportCadPart(e, "ogcad", nullptr, &status);
                     Expect("export STEP and the parametric document into the project's assets/exports", exported && exportedDoc && fs::exists(path), status);
-                    uint64_t stepAsset = 0, phcadAsset = 0;
+                    uint64_t stepAsset = 0, ogcadAsset = 0;
                     for (const AssetInfo& a : Editor::ProjectAssets().List()) {
                         if (a.type == AssetType::Cad) stepAsset = a.guid;
-                        if (a.type == AssetType::CadDocument) phcadAsset = a.guid;
+                        if (a.type == AssetType::CadDocument) ogcadAsset = a.guid;
                     }
                     const size_t steps = Editor::History().undoCount;
                     Entity imported = Editor::InstantiateAsset(ctx, stepAsset, &status);
                     const CadReportView ri = report(imported);
                     Expect("the STEP file comes back through the asset pipeline as exact geometry (same volume)",
                            imported && ri.ok && std::fabs(ri.volume - m_scratch[1]) < 0.5, ri.text + " " + status);
-                    Entity reopened = Editor::InstantiateAsset(ctx, phcadAsset, &status);
+                    Entity reopened = Editor::InstantiateAsset(ctx, ogcadAsset, &status);
                     Expect("the .ogcad asset opens as the parametric part (3 features)", reopened && report(reopened).features == 3, report(reopened).text + " " + status);
                     size_t cadRefs = 0;
                     for (const AssetReference& ref : AssetDatabase::CollectReferences(*scene)) cadRefs += ref.component == "cadModel" && ref.resolved;

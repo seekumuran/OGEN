@@ -63,6 +63,7 @@ TEST_CASE("glTF: walker.glb imports nodes, skin, clips, material and embedded te
     std::string error;
     CHECK(Animation::LoadGltf("models/walker.glb", model, &error));
     if (!error.empty()) std::printf("    %s\n", error.c_str());
+    if (model.nodes.empty()) return;   // not found (run from the repository root): a failure, not a crash below
     CHECK(model.nodes.size() == 6);
     CHECK(model.skins.size() == 1 && model.skins[0].joints.size() == 4);
     CHECK(model.meshes.size() == 1 && model.meshes[0].primitives.size() == 1);

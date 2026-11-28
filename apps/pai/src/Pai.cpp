@@ -444,7 +444,7 @@ namespace Pai {
                     out["id"] = Hex(e.GetGuid());
                     return out;
                 } } },
-                { "cad.export", { Needs::Write, "{ id | name, format: step | iges | stl | brep | phcad }", "export a part into the project's assets/exports folder (no other path)", [](Context& c, const json& p) {
+                { "cad.export", { Needs::Write, "{ id | name, format: step | iges | stl | brep | ogcad }", "export a part into the project's assets/exports folder (no other path)", [](Context& c, const json& p) {
                     Entity e = EntityParam(c, p);
                     const std::string format = StringParam(c, p, "format");
                     std::string path, status;

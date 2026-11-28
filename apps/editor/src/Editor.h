@@ -154,7 +154,7 @@ namespace Editor {
     // error, sketch degrees of freedom), bodies, volume, area, bounds, face / edge counts, validity.
     std::string CadPartReport(Ogen::Entity entity);
     // Writes the part into <project>/assets/exports/<entity name>.<ext>: "step", "iges", "stl", "brep"
-    // or "phcad" (the parametric document). Only that folder is written.
+    // or "ogcad" (the parametric document; "phcad", the pre-1.1 name, is accepted). Only that folder is written.
     bool ExportCadPart(Ogen::Entity entity, const std::string& format, std::string* path = nullptr, std::string* status = nullptr);
     // Automation (UI tests, demos): the window-pixel rect (x, y, w, h) of a CAD workspace control drawn
     // in the last frame: "add feature", "add:<item>", "EDIT SKETCH", "FINISH SKETCH", "tool:<name>",

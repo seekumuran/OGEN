@@ -139,7 +139,7 @@ the authoritative manifest.
 | `cad.create` | `{ name, document? }` | a new CAD part (docs/CAD.md); the document is validated |
 | `cad.set_document` | `{ id \| name, document }` | replaces a part's parametric document; returns the rebuilt part's report |
 | `cad.set_parameter` | `{ id \| name, parameter, expression }` | adds or changes a parameter; an invalid expression is refused and not kept |
-| `cad.export` | `{ id \| name, format }` | `step`, `iges`, `stl`, `brep` or `phcad`, written **only** to `<project>/assets/exports/` |
+| `cad.export` | `{ id \| name, format }` | `step`, `iges`, `stl`, `brep` or `ogcad` (`phcad`, the pre-1.1 name, still works), written **only** to `<project>/assets/exports/` |
 
 **Simulation (simulate)**
 
