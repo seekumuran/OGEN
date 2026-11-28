@@ -46,12 +46,12 @@ See [docs/PAI.md](docs/PAI.md#7-security-model). stdio transport only (no networ
 ## SDK (1.1)
 
 - The libraries are static (except `OgenCad`): build applications with the same compiler family and version as the SDK. No binary compatibility between versions.
-- Tested: install + out-of-tree consumer build and run on Windows (ctest `SdkConsumer`, locally). CI runs the same test on Windows, Linux and macOS; see RELEASE_NOTES.md for what was verified where.
+- Tested: install + out-of-tree consumer build and run on Windows (ctest `SdkConsumer`, locally). CI runs it on Windows. On Linux and macOS the out-of-tree consumer does not yet pass (link / load errors still being investigated), so 1.1.0 is released for Windows only.
 
 ## Packaging (1.1)
 
 - Archives are unsigned. Windows SmartScreen may warn on first launch.
-- The release contains only the three archives built by the `release` workflow on GitHub's runners (`-win64`, `-linux-x86_64`, `-macos-arm64`). All three use the native physics backend, so **no PhysX build is published**; PhysX is available when building from source on Windows.
+- The release is Windows x64 only: the installer `-win64.exe`, the portable `-win64.zip` and the `-win64-sdk.zip`, built by the `release` workflow on GitHub's runners. They use the native physics backend, so **no PhysX build is published**; PhysX is available when building from source on Windows.
 - Each archive contains `BUILD_INFO.txt` (commit, CI run, compiler, CMake version, backends). Configure detects pre-release toolchains (Visual Studio Preview / Insiders, CMake release candidates) and blocks packaging with them; `OGEN_ALLOW_PREVIEW_TOOLCHAIN=ON` allows a local test package, which is named `...-preview-toolchain` and is never published.
 - Logs, crash dumps and saves default to paths relative to the working directory (`Build/runs/latest`) and next to the executable (scene files). If those folders are not writable, they go to the per-user data folder instead: `%LOCALAPPDATA%\Ogen`, `~/Library/Application Support/Ogen`, `~/.local/share/ogen`.
 

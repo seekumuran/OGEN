@@ -37,17 +37,17 @@ OGEN is **not**:
 - a validated engineering-physics solver: its physics is real-time and game-grade;
 - an AI system: PAI lets an external program you start drive the editor; OGEN itself runs no model and calls no service.
 
-![platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555) ![licence](https://img.shields.io/badge/licence-MIT-555)
+![platform](https://img.shields.io/badge/release-Windows%20x64-555) ![licence](https://img.shields.io/badge/licence-MIT-555)
 
-**Download:** the Windows installer (`OGEN-1.1.0-win64.exe`) and portable archives for Windows, Linux and macOS are on the [Releases](../../releases) page.
+**Download (Windows x64):** the installer `OGEN-1.1.0-win64.exe` or the portable `OGEN-1.1.0-win64.zip` from the [Releases](../../releases) page.
 
 Platform status for 1.1. What was verified, and how, is in [RELEASE_NOTES.md](RELEASE_NOTES.md); limitations are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 | Platform | Build | Tests | Status |
 |---|---|---|---|
-| Windows 10/11 x64 (MSVC) | local + CI | unit, layering, replay, showcases, runtime tests on the OpenGL 4.6 and 4.1 tiers (real GPU) | supported |
-| Linux x64 (GCC) | CI (Ubuntu 24.04, 22.04) + release archive | unit, layering, replay; runtime tests on Mesa llvmpipe (software GL, 4.1 tier) | supported; rendering verified on software GL only, no hardware-GPU desktop tested |
-| macOS arm64 (Apple Clang) | CI (macOS 15) + release archive | unit, layering, replay. **Rendering untested:** no OpenGL-capable macOS runner or Mac was available | experimental (OpenGL 4.1, deprecated by Apple) |
+| Windows 10/11 x64 (MSVC) | local + CI + release (installer and zip) | unit, layering, replay, showcases, runtime tests on the OpenGL 4.6 and 4.1 tiers (real GPU) | supported |
+| Linux x64 (GCC) | from source only (not built in CI, no release package) | not run in CI for 1.1.0 | experimental |
+| macOS arm64 (Apple Clang) | from source only (not built in CI, no release package) | not run in CI for 1.1.0 | experimental (OpenGL 4.1, deprecated by Apple) |
 
 ## What the engine provides
 
@@ -110,13 +110,13 @@ Run development builds from the repository root: executables look for `assets/` 
 
 ### Release packages
 
-The GitHub release contains exactly three archives, built by the `release` workflow (`.github/workflows/release.yml`) on GitHub's runners with released toolchains and the built-in physics backend:
+The GitHub release is Windows x64 only. It is built by the `release` workflow (`.github/workflows/release.yml`) on GitHub's Windows Server 2022 runner with Visual Studio 2022 (a released toolchain) and the built-in physics backend:
 
-| Archive | Built on |
+| File | What it is |
 |---|---|
-| `OGEN-<version>-win64.zip` | Windows Server 2022, Visual Studio 2022 |
-| `OGEN-<version>-linux-x86_64.tar.gz` | Ubuntu 22.04, GCC 12 |
-| `OGEN-<version>-macos-arm64.zip` | macOS 15, Apple Clang |
+| `OGEN-<version>-win64.exe` | installer: Program Files, Start menu shortcuts (OGEN Editor, OGEN Samples), uninstaller |
+| `OGEN-<version>-win64.zip` | the same files, portable: extract and run `Ogen.exe` |
+| `OGEN-<version>-win64-sdk.zip` | the SDK for `find_package(OGEN)` ([SDK.md](SDK.md)) |
 
 How to check where an archive came from:
 - Each archive contains `BUILD_INFO.txt`, with the commit, the CI run URL, the compiler, the CMake version and the backends. The workflow refuses to upload an archive whose `BUILD_INFO.txt` doesn't name that run and commit, or whose toolchain isn't a released one.

@@ -1,11 +1,9 @@
-# Release: on a version tag (v1.1.0, ...) build Release binaries on Windows, Linux and macOS, package
+# Release: on a version tag (v1.1.0, ...) build Release binaries on Windows, package
 # them with CPack into portable archives, plus a Windows NSIS installer, and publish them as a
 # GitHub Release once every archive and the installer have passed the checks below.
 #
 #   OGEN-<version>-win64.exe            Windows x64 installer (the same files as the zip)
 #   OGEN-<version>-win64.zip            Windows x64  (MSVC, native physics + miniaudio, app-local MSVC runtime)
-#   OGEN-<version>-linux-x86_64.tar.gz  Linux x64    (GCC 12 on Ubuntu 22.04: glibc 2.35+)
-#   OGEN-<version>-macos-arm64.zip      macOS arm64  (Apple Clang, OpenGL 4.1 tier, unsigned)
 #
 # These CI packages are the only release artifacts: no locally built package is attached.
 # Each carries BUILD_INFO.txt (commit, run, toolchain), checked below before upload.
@@ -33,12 +31,6 @@ jobs:
           - os: windows-2022
             name: windows
             configure: cmake -S . -B Build/release -G "Visual Studio 17 2022" -A x64 -DOGEN_PHYSICS_BACKEND=Native -DOGEN_AUDIO_BACKEND=miniaudio -DOGEN_CAD_KERNEL=OCCT -DOGEN_TEST_SKIP_RENDER=ON
-          - os: ubuntu-22.04
-            name: linux
-            configure: cmake -S . -B Build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc-12 -DCMAKE_CXX_COMPILER=g++-12 -DOGEN_PHYSICS_BACKEND=Native -DOGEN_AUDIO_BACKEND=miniaudio -DOGEN_BUNDLED_GLFW=ON -DOGEN_CAD_KERNEL=OCCT -DOGEN_TEST_SKIP_RENDER=ON
-          - os: macos-15
-            name: macos
-            configure: cmake -S . -B Build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DOGEN_PHYSICS_BACKEND=Native -DOGEN_AUDIO_BACKEND=miniaudio -DOGEN_BUNDLED_GLFW=ON -DOGEN_CAD_KERNEL=OCCT -DOGEN_TEST_SKIP_RENDER=ON
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -216,7 +208,7 @@ jobs:
         run: |
           ls -l dist
           (cd dist && sha256sum OGEN-* > SHA256SUMS.txt)
-          notes="OGEN ${GITHUB_REF_NAME}: a Windows installer (OGEN-*-win64.exe, with Start menu shortcuts and an uninstaller) and portable builds of the OGEN editor (with the CAD workspace and the agent interface), the sample browser and the four showcases, plus the SDK archive. Extract the archive for your OS and run OGEN (see QUICKSTART.txt inside). All archives were built by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} from commit ${GITHUB_SHA} with the native physics backend; each contains BUILD_INFO.txt, and SHA256SUMS.txt lists their checksums. Release notes: RELEASE_NOTES.md; limitations: KNOWN_ISSUES.md."
+          notes="OGEN ${GITHUB_REF_NAME}: a Windows installer (OGEN-*-win64.exe, with Start menu shortcuts and an uninstaller) and a portable Windows build of the OGEN editor (with the CAD workspace and the agent interface), the sample browser and the four showcases, plus the SDK archive. Run the installer, or extract the zip and run Ogen.exe (see QUICKSTART.txt inside). All archives were built by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID} from commit ${GITHUB_SHA} with the native physics backend; each contains BUILD_INFO.txt, and SHA256SUMS.txt lists their checksums. Release notes: RELEASE_NOTES.md; limitations: KNOWN_ISSUES.md."
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber --repo "$GITHUB_REPOSITORY"
           else
