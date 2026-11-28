@@ -62,7 +62,17 @@ endif()
 execute_process(COMMAND ${consumer} --headless WORKING_DIRECTORY ${WORK} RESULT_VARIABLE r OUTPUT_VARIABLE out ERROR_VARIABLE err)
 message(STATUS "${out}")
 if(NOT r EQUAL 0 OR NOT out MATCHES "OGEN SDK consumer: OK")
-    message(FATAL_ERROR "sdk_consumer --headless failed (${r}):\n${out}\n${err}")
+    # the shared libraries the program resolved (or did not): the usual cause on Linux / macOS
+    set(libs "")
+    if(APPLE)
+        execute_process(COMMAND otool -L ${consumer} ${WORK}/sdk/lib/libOgenCad.dylib OUTPUT_VARIABLE libs ERROR_VARIABLE libs)
+        execute_process(COMMAND otool -l ${consumer} OUTPUT_VARIABLE loads ERROR_VARIABLE loads)
+        string(REGEX MATCHALL "path [^\n]*" rpaths "${loads}")
+        string(APPEND libs "consumer LC_RPATH: ${rpaths}\n")
+    elseif(UNIX)
+        execute_process(COMMAND ldd ${consumer} OUTPUT_VARIABLE libs ERROR_VARIABLE libs)
+    endif()
+    message(FATAL_ERROR "sdk_consumer --headless failed (${r}):\n${out}\n${err}\nshared libraries:\n${libs}")
 endif()
 
 # A project written before the rename (PHISIKS) still configures, builds and runs against the SDK.
