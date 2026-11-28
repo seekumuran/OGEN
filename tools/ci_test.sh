@@ -9,8 +9,8 @@ status=${PIPESTATUS[0]}
 if [ "$status" -ne 0 ]; then
   grep -E "^\s+[0-9]+ - .*\((Failed|Timeout|Not Run|SEGFAULT|Subprocess aborted|Exception)" "$log" \
     | sed -e 's/%/%25/g' -e 's/^ */::error title=Failed test::/'
-  grep -E "FAILED |\[FAIL\]|CMake Error|FATAL|error:|Error:|Assertion|Segmentation" "$log" \
-    | awk '!seen[$0]++' | head -40 \
+  grep -E "FAILED |\[FAIL\]|CMake Error|FATAL|error:|Error:|Assertion|Segmentation|undefined reference|undefined symbol|cannot find|not found|Library not loaded|Symbol not found|Reason:|dyld|Undefined symbols|referenced from|terminate called|what\(\)" "$log" \
+    | awk '!seen[$0]++' | head -60 \
     | sed -e 's/%/%25/g' -e 's/^/::error title=Test failure::/'
   echo "::error title=Tests::ctest failed with exit code $status (failures above)"
 fi
