@@ -2,6 +2,21 @@
 
 **OGEN (Open Geometry Engine) is a modular engineering platform: a resource-aware 3D engineering visualisation and simulation engine with an integrated editor, parametric CAD modelling, a reusable C++ SDK and controlled external-agent integration.** It is written in C++20 on OpenGL and runs on modest hardware, including integrated GPUs. It needs no cloud service and contains no AI.
 
+![OGEN V8](docs/images/v8_assembled.jpg)
+
+*A 90° DOHC V8 modelled entirely in OGEN: 81 parametric part definitions, 746 linked instances, rendered in the editor.*
+
+| | |
+|---|---|
+| ![transparent block](docs/images/v8_transparent.jpg) | ![longitudinal section](docs/images/v8_section.jpg) |
+| Transparent block and heads | Longitudinal CAD section through the crank and left bank |
+| ![exploded](docs/images/v8_exploded.jpg) | ![the editor](docs/images/ui_v8_assembled.jpg) |
+| Exploded subassemblies | The OGEN editor: hierarchy, viewport, inspector, console |
+| ![feature history](docs/images/ui_block_feature_history.jpg) | ![valvetrain](docs/images/ui_valvetrain.jpg) |
+| Engine block: parameters and feature history | Camshafts, caps and valves placed as linked definitions |
+| ![section in motion](docs/images/ui_section_motion.jpg) | ![sketch](docs/images/cad_sketch_dimensioned.jpg) |
+| Section view with scripted crank / piston kinematics | Constrained, dimensioned sketch in the CAD workspace |
+
 OGEN was called **PHISIKS** before 1.1.0. Code and files from that time keep working: see [Renamed from PHISIKS](#renamed-from-phisiks).
 
 Its strengths:
@@ -23,6 +38,8 @@ OGEN is **not**:
 - an AI system: PAI lets an external program you start drive the editor; OGEN itself runs no model and calls no service.
 
 ![platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555) ![licence](https://img.shields.io/badge/licence-MIT-555)
+
+**Download:** the Windows installer (`OGEN-1.1.0-win64.exe`) and portable archives for Windows, Linux and macOS are on the [Releases](../../releases) page.
 
 Platform status for 1.1. What was verified, and how, is in [RELEASE_NOTES.md](RELEASE_NOTES.md); limitations are in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 

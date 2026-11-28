@@ -160,15 +160,17 @@ written in millimetres and converted to the document unit.
 with injected mouse and keyboard input only, and checks the result (volume 17787.611 mm^3, exact).
 With `OGEN_WINDOW_SIZE=WxH` (and `OGEN_UI_SCALE`) it also checks that the sketch tool panel stays
 inside the viewport with every tool visible; verified at 1280x720, 1366x768, 1600x900 and 1920x1080
-(100 %), 1920x1080 (125 %), 1920x1080, 2560x1440, 1280x720 and 1366x768 (150 %). Screenshots at
-1600x900, 100 %:
+(100 %), 1920x1080 (125 %), 1920x1080, 2560x1440, 1280x720 and 1366x768 (150 %).
+
+The same workflow at 1920x1080, from the V8 showcase recording (the crankcase section of the engine
+block, sketched on YZ with injected mouse and keyboard input):
 
 | | |
 |---|---|
-| ![drawn](images/cad_demo_02_drawn.png) | rectangle and circle drawn with the mouse: 7 degrees of freedom |
-| ![constrained](images/cad_demo_03_constrained.png) | fix, two lengths, diameter, horizontal / vertical distance: fully constrained |
-| ![edited](images/cad_demo_04_dimensions_edited.png) | dimensions typed in the inspector: 60 x 25 mm, a 20 mm hole at (30, 12.5) |
-| ![extruded](images/cad_demo_05_extruded.png) | extruded 15 mm: one valid solid, 7 faces |
+| ![drawn](images/cad_sketch_drawn.jpg) | rectangle drawn with the mouse; horizontal / vertical constraints added by the tool |
+| ![constrained](images/cad_sketch_constrained.jpg) | corner fixed, two length dimensions: 1 degree of freedom left |
+| ![dimensioned](images/cad_sketch_dimensioned.jpg) | a dimension typed in the inspector (218 -> 236 mm): fully constrained |
+| ![extruded](images/cad_extruded.jpg) | Extrude 420 mm: one valid solid (inspector: volume, size, faces) |
 
 ### Reusable part definitions and instancing
 
